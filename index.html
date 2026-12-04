@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1d17" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<title>Meu Guia Alimentar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meu Guia">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: acolhedora, calma, editorial — um caderno de cozinha bem cuidado, não um prontuário.
+   IDEA: a página se comporta como um caderno de receitas com pratos vistos de cima.
+   PICTURE: pratos desenhados em SVG (vistos de cima) para cada receita e alimento.
+   COLOUR and TYPE: sálvia e oliva dominam, creme/areia como papel, terracota só como acento; Figtree em todo o app (sem serifa, fácil de ler).
+   LAYOUT: app de coluna única com navegação inferior fixa; grades de cartões que viram coluna no celular. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3ea,#1a1d17);--paper:light-dark(#fffdf8,#23271f);--sand:light-dark(#ece4d3,#2e3328);
+--ink:light-dark(#2b2f26,#ece8dc);--mute:light-dark(#6b6f60,#a9ad9c);--line:light-dark(#e2dac8,#3a4034);
+--sage:light-dark(#8fa58a,#8fa58a);--sage2:light-dark(#dfe7d9,#2f3a2c);--olive:light-dark(#5f6b45,#b8c493);
+--terra:light-dark(#b8613f,#e08a66);--terra2:light-dark(#f6e2d7,#43302a);--ok:light-dark(#4f7a4a,#9cc597);--warn:light-dark(#a7741a,#e4b55a);--bad:light-dark(#a8432f,#ec8a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:92px}
+h1,h2,h3{font-family:Figtree,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.12;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(22px,3vw,28px)}h3{font-size:19px}
+p{margin:.3em 0 .8em}a{color:var(--olive)}small,.mute{color:var(--mute)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=t.tHead?(t.rows[0].cells[i]?.textContent||''):''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 16px;max-width:560px;margin:0 auto}
+@media(max-width:420px){.save span{display:none}}.brand{display:flex;align-items:center;gap:10px;font-family:Figtree,sans-serif;font-size:18px;font-weight:700}
+.brand svg{width:34px;height:34px}
+.save{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.save i{width:8px;height:8px;border-radius:50%;background:var(--sage);display:inline-block}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 24px}
+.subs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}.subs::-webkit-scrollbar{display:none}
+.subs.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.days button[aria-pressed=true] small{color:inherit}.days button{display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:14px;line-height:1.15}.days button b{font-size:18px}.days button.hoje{border-color:var(--terra)}
+body>.wrap>.subs:first-child{position:sticky;top:0;z-index:10;background:var(--bg);margin:0 -16px;padding:8px 16px 12px}
+.subs button{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:9px 15px;min-height:42px;cursor:pointer}
+.subs button[aria-pressed=true]{background:var(--olive);color:var(--paper);border-color:var(--olive)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:340px){.grid{grid-template-columns:1fr}}
+.g2{display:grid;gap:12px;grid-template-columns:1fr}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:0;background:var(--olive);color:var(--paper);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.alt{background:var(--sand);color:var(--ink)}.btn.t{background:var(--terra);color:#fff}.btn.s{min-height:36px;padding:6px 12px;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--sand);white-space:nowrap}
+.c1{background:var(--sage2);color:var(--ok)}.c2{background:light-dark(#f7ecd2,#40371f);color:var(--warn)}.c3{background:var(--terra2);color:var(--bad)}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+label{font-size:14px;font-weight:600;display:block;margin:10px 0 4px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:15px}.chk input{width:22px;min-height:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--olive)}
+.note{border-left:3px solid var(--terra);background:var(--terra2);padding:12px 14px;border-radius:0 12px 12px 0;font-size:15px}
+.note.g{border-color:var(--sage);background:var(--sage2)}
+.tile{cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:18px;padding:14px;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile{padding:12px}.tile svg{width:100%;height:auto;max-height:110px}
+.tile b{font-size:17px;font-weight:700;line-height:1.2}
+.meta{font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}th{font-size:13px;color:var(--mute);font-weight:600}
+.num{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ev{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.ev.forte{background:var(--sage2);color:var(--ok)}.ev.moderada{background:light-dark(#f7ecd2,#40371f);color:var(--warn)}.ev.preliminar{background:var(--terra2);color:var(--bad)}.ev.norma{background:var(--sand);color:var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--sage2)"/><circle cx="20" cy="20" r="12" fill="var(--paper)" stroke="var(--sage)"/><path d="M15 23c2-7 8-9 11-9-1 6-5 10-11 9z" fill="var(--olive)"/><circle cx="16" cy="16" r="2.4" fill="var(--terra)"/></svg>Meu Guia Alimentar</div>
+  <div class="save" id="save"><i></i><span>Carregando…</span></div>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:1fr;gap:18px;align-items:stretch;margin-bottom:16px}
+.today{background:var(--olive);color:var(--paper);border-radius:22px;padding:22px;position:relative;overflow:hidden;display:flex;flex-direction:column}.plates{margin-top:auto;padding-top:22px;display:flex;align-items:flex-end}.plates svg{width:72px;height:auto;margin-right:-14px;filter:drop-shadow(0 6px 8px rgb(0 0 0/.18))}.plates svg:nth-child(2n){transform:translateY(-14px)}
+.today h1{color:var(--paper)}.today .mute{color:light-dark(#e6ead9,#2b2f26);opacity:.85}
+:root[data-theme=dark] .today,.today{color:light-dark(#fffdf8,#1a1d17)}
+.meal{display:grid;grid-template-columns:58px 52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.meal:last-child{border:0}.meal time{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meal svg{width:52px;height:52px}.meal .nx{outline:2px solid var(--terra);border-radius:50%}
+.meal button.lk{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:600;font-size:15px;color:var(--ink)}
+.agua{display:flex;gap:6px;flex-wrap:wrap}.agua button{width:34px;height:42px;border-radius:8px 8px 12px 12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.agua button.on{background:var(--sage);border-color:var(--sage)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+<main class="wrap" id="view" aria-live="polite"></main>
+
+<style>
+.bnav{color-scheme:inherit;position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:560px;bottom:0;z-index:20;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(1vw,4px) calc(6px + env(safe-area-inset-bottom))}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;padding:6px 2px;border-radius:12px;min-height:54px;text-align:center;line-height:1.15}
+.bnav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bnav a[aria-current=page]{color:var(--olive);background:var(--sage2)}
+.sheet{position:fixed;inset:0;z-index:40;background:rgb(20 22 16/.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet>div{background:var(--paper);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px max(4vw,18px) 30px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+
+.x{float:right;border:0;background:var(--sand);border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:20px}
+.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.wk>div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px}
+.wk .slot{font-size:13px;margin:8px 0}.wk .slot>div{display:flex;gap:6px}.wk .slot select{font-size:14px;min-height:40px;padding:6px;flex:1}.wk .slot button{flex:none}
+.wk .td{outline:2px solid var(--terra)}
+
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal button{min-height:58px;border:1px solid var(--line);background:var(--paper);border-radius:10px;cursor:pointer;text-align:left;padding:5px;font-size:13px;vertical-align:top}
+.cal button.o{opacity:.4}.cal button.td{border-color:var(--terra);border-width:2px}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}.dots i{width:7px;height:7px;border-radius:50%;display:block}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:1px solid var(--line);padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;font-size:11px;color:var(--mute)}
+.bars span{display:block;width:100%;background:var(--sage);border-radius:6px 6px 0 0;min-height:2px}
+.bars span.h{background:var(--terra)}
+.meter{height:10px;background:var(--sand);border-radius:99px;overflow:hidden}.meter span{display:block;height:100%;background:var(--olive)}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:4px}
+.msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--olive);color:var(--paper)}.msg.a{align-self:flex-start;background:var(--sand)}
+.hl{background:var(--terra2);border-radius:4px;padding:0 3px}
+.empty{padding:26px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:16px}
+</style>
+<nav class="bnav" aria-label="Navegação principal">
+  <a href="#inicio" data-t="inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Início</a>
+  <a href="#alimentacao" data-t="alimentacao"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 6c0-2 1-3 3-3M9 13h6"/></svg>Alimentação</a>
+  <a href="#agenda" data-t="agenda"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Agenda</a>
+  <a href="#mercado" data-t="mercado"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.5 11h-11z"/><path d="M9 8a3 3 0 016 0"/></svg>Mercado</a>
+  <a href="#acompanhamento" data-t="acompanhamento"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Meu acomp.</a>
+</nav>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div id="sheetc"></div></div>
+
+<script>
+{
+/* ================= DADOS ================= */
+const ING={
+ovo:{n:'Ovos',u:'un',s:'Proteínas',b:'Proteína completa e colina; dá saciedade.'},frango:{n:'Peito de frango',u:'g',s:'Proteínas',b:'Proteína magra; ajuda a manter os músculos.',e:'Sobrecoxa sem pele costuma sair mais barata'},
+tilapia:{n:'Filé de tilápia',u:'g',s:'Proteínas',b:'Proteína magra e leve de digerir.',e:'Sardinha fresca ou em lata'},patinho:{n:'Patinho moído',u:'g',s:'Proteínas',b:'Proteína, ferro de boa absorção e vitamina B12.',e:'Acém moído (moa no açougue)'},
+patinhoP:{n:'Patinho em peça',u:'g',s:'Proteínas',b:'Proteína, ferro de boa absorção e vitamina B12.',e:'Acém ou músculo, na pressão'},sardinha:{n:'Sardinha em lata',u:'lata',s:'Mercearia',b:'Ômega-3 e cálcio (nas espinhas).',r:1},
+atum:{n:'Atum em lata',u:'lata',s:'Mercearia',b:'Proteína prática, com ômega-3.',r:1},tofu:{n:'Tofu firme',u:'g',s:'Produtos refrigerados',b:'Proteína vegetal; cálcio quando feito com sais de cálcio.',r:1,e:'Ovos ou frango'},
+arroz:{n:'Arroz branco',u:'g',s:'Grãos e cereais',b:'Energia; naturalmente sem glúten e baixo em FODMAP.'},feijao:{n:'Feijão carioca',u:'g',s:'Grãos e cereais',b:'Fibra, ferro e folato; com arroz forma proteína completa.'},lentilha:{n:'Lentilha',u:'g',s:'Grãos e cereais',b:'Fibra, ferro e proteína vegetal.'},
+quinoa:{n:'Quinoa em grãos',u:'g',s:'Grãos e cereais',b:'Proteína completa e fibra, sem glúten.',r:1,e:'Arroz: mais barato e também sem glúten'},
+aveia:{n:'Aveia em flocos certificada sem glúten',u:'g',s:'Grãos e cereais',b:'Fibra solúvel (beta-glucana), amiga do intestino.',r:1,e:'Flocos de arroz ou tapioca granulada'},
+flocao:{n:'Flocão de milho',u:'g',s:'Grãos e cereais',b:'Energia do milho, sem glúten.',r:1},goma:{n:'Goma de tapioca',u:'g',s:'Mercearia',b:'Base leve e sem glúten.',r:1,e:'Hidratar polvilho doce em casa'},
+pipoca:{n:'Milho de pipoca',u:'g',s:'Grãos e cereais',b:'Cereal integral com fibra.'},batata:{n:'Batata inglesa',u:'g',s:'Hortifruti',b:'Energia, potássio e vitamina C; baixo FODMAP.'},batdoce:{n:'Batata-doce',u:'g',s:'Hortifruti',b:'Vitamina A e fibra.'},
+mandioca:{n:'Mandioca (fresca ou congelada)',u:'g',s:'Produtos congelados',b:'Energia, sem glúten e baixo FODMAP.',e:'A fresca é mais barata; a congelada poupa tempo'},
+abobora:{n:'Abóbora cabotiá',u:'g',s:'Hortifruti',b:'Vitamina A; deixa pratos cremosos sem creme de leite.'},cenoura:{n:'Cenoura',u:'g',s:'Hortifruti',b:'Vitamina A e fibra; baixo FODMAP.'},abobrinha:{n:'Abobrinha',u:'g',s:'Hortifruti',b:'Leve e rica em água; baixo FODMAP em porção moderada.'},
+tomate:{n:'Tomate',u:'g',s:'Hortifruti',b:'Licopeno e vitamina C.'},espinafre:{n:'Espinafre',u:'g',s:'Hortifruti',b:'Folato, ferro vegetal e vitamina K.',e:'Couve-manteiga'},alface:{n:'Alface',u:'g',s:'Hortifruti',b:'Volume e hidratação com poucas calorias.'},
+pepino:{n:'Pepino',u:'g',s:'Hortifruti',b:'Hidratação; baixo FODMAP.'},brocolis:{n:'Brócolis',u:'g',s:'Hortifruti',b:'Fibra, vitamina C e K.',e:'Brócolis congelado'},pimentao:{n:'Pimentão vermelho',u:'g',s:'Hortifruti',b:'Muita vitamina C e cor no prato.'},
+cebolinha:{n:'Cebolinha (parte verde)',u:'g',s:'Temperos',b:'Sabor de cebola sem os frutanos (parte verde).'},salsinha:{n:'Salsinha',u:'g',s:'Temperos',b:'Sabor fresco e vitamina K.'},gengibre:{n:'Gengibre',u:'g',s:'Temperos',b:'Dá sabor sem precisar de alho e cebola.'},
+limao:{n:'Limão',u:'un',s:'Hortifruti',b:'Vitamina C; ajuda a absorver o ferro dos vegetais.'},banana:{n:'Banana-prata',u:'un',s:'Hortifruti',b:'Potássio e doçura natural.'},morango:{n:'Morango',u:'g',s:'Hortifruti',b:'Vitamina C; baixo FODMAP.',e:'Morango congelado'},
+laranja:{n:'Laranja',u:'un',s:'Hortifruti',b:'Vitamina C e fibra (inteira).'},kiwi:{n:'Kiwi',u:'un',s:'Hortifruti',b:'Vitamina C e fibra; ajuda o intestino.'},mamao:{n:'Mamão',u:'g',s:'Hortifruti',b:'Fibra que ajuda o trânsito intestinal.'},
+azeite:{n:'Azeite de oliva',u:'ml',s:'Mercearia',b:'Gordura boa (monoinsaturada).',e:'Óleo de canola para cozinhar; azeite para finalizar'},castanha:{n:'Castanha-do-pará',u:'un',s:'Mercearia',b:'Selênio e gordura boa.',e:'Amendoim torrado sem sal'},
+pasta:{n:'Pasta de amendoim sem açúcar',u:'g',s:'Mercearia',b:'Proteína e gordura boa.',r:1},chia:{n:'Chia',u:'g',s:'Mercearia',b:'Fibra e ômega-3 vegetal.',e:'Linhaça (mais barata)'},
+leiteSL:{n:'Leite sem lactose',u:'ml',s:'Produtos refrigerados',b:'Cálcio e proteína, sem lactose.',r:1},
+bebVeg:{n:'Bebida vegetal de amêndoas sem açúcar, com cálcio',u:'ml',s:'Produtos refrigerados',b:'Cálcio (se fortificada), sem lactose e sem proteína do leite.',r:1,e:'Leite sem lactose comum (se não houver alergia à proteína do leite)'},
+iog:{n:'Iogurte natural sem lactose',u:'g',s:'Produtos refrigerados',b:'Cálcio e proteína, sem lactose.',r:1},cacau:{n:'Cacau em pó 100%',u:'g',s:'Mercearia',b:'Sabor de chocolate sem açúcar.',r:1},
+canela:{n:'Canela',u:'pitada',s:'Temperos',b:'Sensação de doce sem açúcar.'},oregano:{n:'Orégano',u:'pitada',s:'Temperos',b:'Tempero natural, sem glúten.'},acafrao:{n:'Cúrcuma (açafrão-da-terra)',u:'pitada',s:'Temperos',b:'Cor e sabor; substitui caldos prontos.'},
+sobrecoxa:{n:'Sobrecoxa de frango sem pele',u:'g',s:'Proteínas',b:'Proteína suculenta, com ferro e zinco.'},arborio:{n:'Arroz arbóreo',u:'g',s:'Grãos e cereais',b:'Grão curto que deixa o risoto cremoso sem queijo.'},
+amendoim:{n:'Amendoim torrado sem sal',u:'g',s:'Mercearia',b:'Proteína, gordura boa e crocância.'},tamari:{n:'Molho de soja sem glúten (tamari)',u:'ml',s:'Mercearia',r:1,b:'Sabor de shoyu sem trigo (confira o rótulo).'},
+cremeSL:{n:'Creme de leite sem lactose',u:'g',s:'Produtos refrigerados',r:1,b:'Cremosidade sem lactose (ainda tem proteína do leite).'},colorau:{n:'Colorau (urucum)',u:'pitada',s:'Temperos',b:'Cor e sabor naturais.'},
+cominho:{n:'Cominho',u:'pitada',s:'Temperos',b:'Tempero natural, sem glúten.'}};
+const SETORES=['Hortifruti','Proteínas','Grãos e cereais','Mercearia','Produtos refrigerados','Produtos congelados','Temperos','Outros'];
+const TAGS={frango:'Frango e arroz',sg:'Sem glúten',sl:'Sem lactose',lowfodmap:'Baixo FODMAP',semacucar:'Sem açúcar adicionado',proteina:'Alto em proteína',fibra:'Rico em fibras',economico:'Econômico',rapido:'Rápido',poucos:'Poucos ingredientes',leva:'Para levar'};
+const TIPOS={cafe:'Café da manhã',lanche:'Lanches',almoco:'Almoço / jantar',sobremesa:'Sobremesas',ceia:'Ceia'};
+// [id,nome,tipos,min,rend,tags,ings[[k,q,medida]],passos,[kcal,prot,carb,gord,fibra],porquê,substituições,meal prep,cores,nota FODMAP]
+const RR=[
+['c1','Ovos mexidos com tapioca e tomate',['cafe'],15,1,'rapido economico proteina lowfodmap semacucar poucos',[['ovo',2,'2 unidades'],['goma',40,'3 colheres (sopa)'],['tomate',60,'½ tomate'],['azeite',5,'1 colher (chá)'],['cebolinha',5,'1 colher (sopa) picada']],['Espalhe a goma numa frigideira antiaderente fria, aqueça em fogo médio até firmar (2–3 min) e vire.','Em outra panela, aqueça o azeite e mexa os ovos em fogo baixo até ficarem cremosos.','Recheie a tapioca com os ovos, o tomate em cubos e a cebolinha.'],[330,15,30,16,1.5],'O ovo traz proteína e saciedade pela manhã; a tapioca é naturalmente sem glúten.','Tapioca → cuscuz de milho ou batata-doce. Ovo → tofu amassado.','',['#f2c94c','#efe8d6','#d0533f']],
+['c2','Mingau de aveia sem glúten com banana e canela',['cafe'],10,1,'rapido fibra semacucar lowfodmap',[['aveia',40,'4 colheres (sopa)'],['bebVeg',200,'1 copo (200 ml)'],['banana',1,'1 banana-prata firme'],['chia',10,'1 colher (sopa)'],['canela',1,'a gosto']],['Leve a bebida vegetal e a aveia ao fogo baixo, mexendo, por 4–5 min.','Desligue, junte a chia e metade da banana amassada.','Sirva com o resto da banana em rodelas e canela.'],[330,9,52,10,8],'A aveia tem beta-glucana, uma fibra solúvel; diretrizes de SII indicam fibra solúvel (não insolúvel). A banana dá doçura sem açúcar adicionado.','Aveia → flocos de arroz ou quinoa em flocos. Bebida de amêndoas → leite sem lactose.','',['#e9dcc0','#f2d36b','#8b6a4a'],'Use só aveia certificada sem glúten. Banana firme (pouco madura) tem menos FODMAP que a bem madura.'],
+['c3','Cuscuz de milho com ovo e cenoura',['cafe','almoco'],15,1,'economico rapido proteina lowfodmap semacucar',[['flocao',50,'½ xícara'],['ovo',2,'2 unidades'],['cenoura',40,'½ cenoura ralada'],['azeite',5,'1 colher (chá)']],['Hidrate o flocão com 4 colheres de água e uma pitada de sal por 5 min.','Misture a cenoura ralada e cozinhe na cuscuzeira por 8–10 min.','Sirva com ovos cozidos ou mexidos e um fio de azeite.'],[380,15,42,15,3],'Prato regional, barato e sem glúten; a cenoura soma fibra e vitamina A.','Ovo → frango desfiado ou sardinha.','Rende bem para 2 dias na geladeira.',['#f3c64e','#f2c94c','#e07b39']],
+['c4','Iogurte sem lactose com morango, chia e castanha',['cafe','lanche'],5,1,'rapido poucos semacucar lowfodmap',[['iog',170,'1 pote'],['morango',80,'5 morangos'],['chia',10,'1 colher (sopa)'],['castanha',2,'2 unidades']],['Pique os morangos e as castanhas.','Monte em camadas: iogurte, chia, morangos e castanhas.'],[290,10,20,19,5],'Proteína e cálcio do iogurte; fibra da chia; selênio da castanha-do-pará.','Iogurte sem lactose → iogurte vegetal com cálcio (se houver alergia à proteína do leite).','',['#f4efe4','#d94a4a','#6b4b3a'],'Sem lactose não é sem proteína do leite.'],
+['c5','Panqueca de banana e ovo',['cafe','lanche'],10,1,'rapido poucos semacucar economico proteina lowfodmap',[['banana',1,'1 unidade firme'],['ovo',2,'2 unidades'],['aveia',15,'1½ colher (sopa), opcional'],['canela',1,'a gosto']],['Amasse a banana e bata com os ovos e a aveia.','Cozinhe em frigideira untada, em fogo baixo, 2 min de cada lado.','Finalize com canela.'],[300,15,32,11,3],'Doce sem açúcar adicionado, com proteína do ovo.','Aveia → farinha de arroz.','',['#f2d36b','#e8b44a','#8b6a4a']],
+['l1','Mamão com chia e limão',['lanche'],3,1,'rapido poucos fibra lowfodmap semacucar economico',[['mamao',150,'1 fatia média'],['chia',10,'1 colher (sopa)'],['limao',0.25,'algumas gotas']],['Corte o mamão, polvilhe a chia e regue com limão.'],[100,2.5,16,3.5,5],'Mamão e chia somam fibras que ajudam o trânsito intestinal.','Mamão → laranja ou kiwi.','',['#f39a4e','#2f2f2f','#c8d96b']],
+['l2','Banana com pasta de amendoim',['lanche'],2,1,'rapido poucos semacucar leva',[['banana',1,'1 unidade'],['pasta',15,'1 colher (sopa)']],['Corte a banana e espalhe a pasta por cima.'],[190,5,24,8,2.5],'Carboidrato e gordura boa juntos dão energia mais estável.','Pasta → 2 castanhas-do-pará.','',['#f2d36b','#b07a45','#efe8d6']],
+['l3','Pipoca de panela no azeite',['lanche'],8,1,'economico rapido fibra lowfodmap semacucar poucos leva',[['pipoca',30,'3 colheres (sopa) de milho'],['azeite',10,'2 colheres (chá)']],['Aqueça o azeite com 3 grãos; quando estourarem, junte o resto e tampe.','Agite a panela até os estouros ficarem espaçados. Sal a gosto.'],[180,3,22,10,4],'Milho inteiro é cereal integral e naturalmente sem glúten.','—','Guarde em pote fechado para levar.',['#f7efd2','#f2c94c','#efe8d6']],
+['l4','Ovo cozido, cenoura em palito e laranja',['lanche'],12,1,'leva proteina lowfodmap economico semacucar poucos',[['ovo',2,'2 unidades'],['cenoura',60,'1 cenoura pequena'],['laranja',1,'1 unidade']],['Cozinhe os ovos por 10 min e esfrie em água.','Corte a cenoura em palitos. Leve tudo em pote.'],[250,13,22,10,4],'Lanche de faculdade que não precisa de geladeira por algumas horas.','Laranja → tangerina.','Ovos cozidos duram até 1 semana na geladeira com casca.',['#f2c94c','#e07b39','#f39a4e']],
+['l5','Kiwi com castanhas',['lanche'],2,1,'rapido poucos leva semacucar lowfodmap',[['kiwi',2,'2 unidades pequenas'],['castanha',3,'3 unidades']],['Descasque o kiwi e sirva com as castanhas.'],[180,4,20,11,4.5],'Kiwi tem estudos com efeito favorável no hábito intestinal em constipação; castanhas trazem gorduras boas.','Kiwi → mamão.','',['#8fae3c','#6b4b3a','#c8d96b']],
+['a1','Prato brasileiro: frango, arroz, feijão e salada',['almoco'],35,1,'proteina fibra economico semacucar',[['frango',120,'1 filé médio'],['arroz',50,'¼ xícara cru (≈4 col. de sopa cozido)'],['feijao',25,'½ concha cozido'],['alface',30,'3 folhas'],['tomate',60,'½ tomate'],['pepino',50,'½ pepino'],['azeite',10,'2 colheres (chá)'],['limao',0.5,'½ limão']],['Tempere o frango com limão, sal e ervas e grelhe 5–6 min de cada lado.','Sirva com arroz e feijão já cozidos (veja meal prep).','Monte a salada e tempere com azeite e limão.'],[560,40,58,17,9],'O "arroz com feijão" é a base recomendada pelo Guia Alimentar. A porção moderada de feijão ajuda quem tem SII a manter a leguminosa sem desconforto.','Frango → ovo, peixe ou carne. Feijão → lentilha (porção pequena).','Cozinhe arroz e feijão para 3–4 dias; congele porções extras.',['#c9a27a','#f4efe4','#7a4a32'],'Feijão é rico em GOS (um FODMAP). Na SII, porções menores e bem cozidas costumam ser melhor toleradas.'],
+['a2','Tilápia assada com batata e abobrinha',['almoco'],35,1,'proteina lowfodmap semacucar poucos',[['tilapia',150,'1 filé'],['batata',150,'1 batata média'],['abobrinha',65,'⅓ abobrinha'],['azeite',10,'2 colheres (chá)'],['limao',0.5,'½ limão'],['oregano',1,'a gosto']],['Corte a batata em rodelas finas e asse 15 min a 200 °C com metade do azeite.','Junte a abobrinha e o peixe temperado com limão e orégano.','Asse mais 15 min.'],[400,33,33,13,4],'Peixe magro, batata e legume numa assadeira só: pouca louça e tudo sem glúten e sem lactose.','Tilápia → sardinha fresca ou frango.','',['#efe8d6','#e8c77a','#7c9a3d']],
+['a3','Escondidinho de mandioca com carne moída',['almoco'],50,3,'proteina economico semacucar lowfodmap leva',[['mandioca',600,'3 xícaras em pedaços'],['patinho',450,'450 g'],['tomate',200,'2 tomates'],['cebolinha',15,'3 colheres (sopa)'],['azeite',20,'4 colheres (chá)'],['acafrao',1,'1 pitada']],['Cozinhe a mandioca na pressão por 15 min e amasse com metade do azeite e um pouco da água do cozimento.','Refogue a carne no resto do azeite; junte tomate, cúrcuma e cebolinha.','Monte em refratário (carne embaixo, purê em cima) e gratine 15 min a 200 °C.'],[520,38,55,15,4],'Purê feito sem leite nem manteiga; rende marmitas para a semana.','Carne → frango desfiado. Mandioca → batata ou abóbora.','Rende 3 porções. Congela bem por até 2–3 meses.',['#f1e2b8','#8a4a35','#d0533f'],'Temperado sem alho e cebola (alto FODMAP). Se você os tolera, pode usar.'],
+['a4','Omelete de espinafre e tomate com batata-doce',['almoco'],20,1,'rapido proteina lowfodmap semacucar economico',[['ovo',3,'3 unidades'],['espinafre',40,'1 xícara de folhas'],['tomate',60,'½ tomate'],['batdoce',75,'1 fatia grossa'],['azeite',5,'1 colher (chá)']],['Cozinhe a batata-doce no vapor por 12 min.','Bata os ovos, junte espinafre e tomate e cozinhe em frigideira tampada, fogo baixo.','Sirva com a batata-doce.'],[430,22,40,19,6],'Jantar rápido, com proteína e folhas verdes (ferro e folato).','Espinafre → couve. Batata-doce → arroz.','',['#f2c94c','#4f7a3a','#d58a4a'],'Batata-doce: a porção estudada como baixa em FODMAP é de cerca de 75 g.'],
+['a5','Quinoa com legumes e frango desfiado',['almoco'],30,2,'proteina lowfodmap semacucar leva fibra',[['quinoa',100,'½ xícara crua'],['frango',250,'1 peito pequeno'],['cenoura',80,'1 cenoura'],['abobrinha',120,'½ abobrinha'],['pimentao',60,'½ pimentão'],['azeite',15,'1 colher (sopa)'],['cebolinha',10,'2 colheres (sopa)'],['limao',0.5,'½ limão']],['Lave a quinoa e cozinhe em 1 xícara de água por 15 min.','Cozinhe o frango e desfie.','Salteie os legumes no azeite, junte quinoa, frango, limão e cebolinha.'],[470,40,40,15,5],'Marmita completa e colorida para levar.','Quinoa → arroz (mais barato).','Rende 2 marmitas; geladeira por até 3–4 dias.',['#efe3c4','#e07b39','#d0533f']],
+['a6','Arroz com lentilha e cenoura',['almoco'],40,2,'economico fibra semacucar leva',[['arroz',80,'½ xícara cru'],['lentilha',60,'⅓ xícara crua'],['cenoura',80,'1 cenoura'],['azeite',10,'2 colheres (chá)'],['cominho',1,'1 pitada'],['salsinha',5,'a gosto']],['Deixe a lentilha de molho 4 h e descarte a água.','Refogue o arroz no azeite com cominho, junte lentilha, cenoura e 2 xícaras de água.','Cozinhe tampado 20 min; finalize com salsinha.'],[380,14,62,8,8],'Leguminosa barata, rica em fibra e ferro; deixar de molho reduz parte dos oligossacarídeos.','Lentilha → grão-de-bico.','Rende 2 porções; geladeira até 3–4 dias.',['#efe3c4','#8a5a3a','#e07b39'],'Lentilha tem GOS. Na fase de restrição low FODMAP, use porções pequenas de lentilha em conserva lavada.'],
+['a7','Sopa de abóbora com gengibre e frango',['almoco','ceia'],35,3,'lowfodmap semacucar economico proteina',[['abobora',600,'¼ de abóbora'],['frango',300,'1 peito'],['gengibre',10,'1 colher (chá) ralado'],['azeite',15,'1 colher (sopa)'],['cebolinha',15,'3 colheres (sopa)']],['Cozinhe abóbora e frango em 1 litro de água com gengibre por 20 min.','Retire o frango e desfie; bata a abóbora com o caldo.','Volte o frango, ajuste o sal e finalize com azeite e cebolinha.'],[300,26,24,9,4.5],'Jantar leve e morno, com vitamina A da abóbora.','Frango → ovo pochê.','Congela bem em potes individuais por até 2–3 meses.',['#f39a4e','#e8c77a','#7c9a3d']],
+['a8','Carne de panela com batata e cenoura',['almoco'],60,3,'proteina lowfodmap semacucar',[['patinhoP',450,'450 g em cubos'],['batata',300,'2 batatas'],['cenoura',200,'2 cenouras'],['tomate',150,'1½ tomate'],['azeite',15,'1 colher (sopa)'],['oregano',1,'a gosto'],['arroz',150,'¾ xícara cru']],['Doure a carne no azeite na panela de pressão.','Junte tomate e 2 xícaras de água; cozinhe 25 min após pegar pressão.','Acrescente batata e cenoura e cozinhe mais 8 min. Sirva com arroz.'],[520,38,48,17,4.5],'Carne vermelha traz ferro de boa absorção. Rende 3 refeições.','Patinho → acém ou músculo (mais baratos).','Geladeira até 3–4 dias; congela bem.',['#7a3f2c','#e07b39','#efe8d6']],
+['a9','Tofu dourado com arroz, brócolis e cebolinha',['almoco'],25,1,'lowfodmap semacucar proteina',[['tofu',150,'1 fatia grossa'],['arroz',50,'¼ xícara cru'],['brocolis',75,'¾ xícara de floretes'],['cebolinha',5,'1 colher (sopa)'],['gengibre',5,'½ colher (chá)'],['azeite',10,'2 colheres (chá)']],['Seque o tofu com pano e corte em cubos.','Doure no azeite com gengibre até ficar crocante.','Junte o brócolis no vapor e sirva sobre o arroz com cebolinha.'],[470,22,48,20,4],'Proteína vegetal completa e boa fonte de cálcio (quando coagulado com sais de cálcio).','Não use shoyu comum: em geral leva trigo. Prefira tamari com "não contém glúten" no rótulo.','',['#efe3c4','#3f7a3a','#f4efe4'],'Tofu firme é baixo em FODMAP; o tofu macio (silken) é alto.'],
+['a10','Sardinha com batata e salada de tomate',['almoco'],25,1,'economico poucos proteina lowfodmap semacucar rapido',[['sardinha',1,'1 lata'],['batata',200,'2 batatas pequenas'],['tomate',80,'1 tomate pequeno'],['alface',30,'3 folhas'],['limao',0.5,'½ limão']],['Cozinhe a batata com casca por 15 min.','Escorra a sardinha e regue com limão.','Sirva com batata e salada.'],[480,28,38,23,4.5],'Sardinha é barata e fonte de ômega-3 e cálcio (com as espinhas).','Sardinha → atum.','',['#8fa0a8','#e8c77a','#d0533f']],
+['f1','Frango grelhado com arroz e cenoura refogada',['almoco'],25,1,'proteina lowfodmap semacucar rapido economico poucos',[['frango',150,'1 filé grande'],['arroz',60,'⅓ xícara cru'],['cenoura',80,'1 cenoura'],['azeite',10,'2 colheres (chá)'],['limao',0.5,'½ limão'],['salsinha',5,'a gosto']],['Cozinhe o arroz (1 parte de arroz para 2 de água, 15 min).','Tempere o frango com limão e sal e grelhe 5–6 min de cada lado.','Refogue a cenoura em rodelas no azeite por 6 min e finalize com salsinha.'],[520,42,55,13,3.5],'O clássico frango com arroz: proteína magra, energia e um legume baixo em FODMAP.','Cenoura → abobrinha ou brócolis (floretes).','Grelhe 3 filés de uma vez: duram 3–4 dias na geladeira.',['#d9a07a','#f4efe4','#e07b39']],
+['f2','Galinhada sem alho e cebola',['almoco'],45,3,'proteina lowfodmap semacucar economico leva',[['sobrecoxa',600,'4 sobrecoxas sem pele'],['arroz',180,'1 xícara cru'],['tomate',150,'1½ tomate'],['pimentao',60,'½ pimentão'],['colorau',1,'1 colher (chá)'],['acafrao',1,'½ colher (chá)'],['cebolinha',15,'3 colheres (sopa)'],['salsinha',10,'a gosto'],['azeite',15,'1 colher (sopa)']],['Doure as sobrecoxas no azeite com colorau e cúrcuma.','Junte tomate e pimentão, depois o arroz, e refogue 2 min.','Cubra com 2½ xícaras de água quente e cozinhe tampado 20 min. Finalize com cebolinha e salsinha.'],[560,38,52,20,2.5],'Prato de panela única, com sabor vindo do colorau e da cúrcuma em vez de alho e cebola.','Sobrecoxa → peito de frango em cubos.','Rende 3 marmitas; congela bem.',['#e8a13a','#c9763a','#7c9a3d']],
+['f3','Arroz com frango desfiado e abóbora',['almoco'],35,2,'proteina lowfodmap semacucar leva economico',[['frango',250,'1 peito pequeno'],['arroz',100,'½ xícara cru'],['abobora',200,'2 fatias'],['acafrao',1,'1 pitada'],['cebolinha',10,'2 colheres (sopa)'],['azeite',10,'2 colheres (chá)']],['Cozinhe o frango e desfie.','Refogue o arroz no azeite com cúrcuma, junte a abóbora em cubos e 1 xícara e meia de água.','Cozinhe 15 min e misture o frango e a cebolinha.'],[470,36,55,10,3],'Marmita cremosa e colorida: a abóbora dá vitamina A e textura.','Abóbora → cenoura.','Rende 2 porções; geladeira até 3–4 dias.',['#f39a4e','#efe3c4','#d9a07a']],
+['f4','Frango xadrez sem glúten com arroz',['almoco'],25,2,'proteina lowfodmap semacucar',[['frango',300,'1 peito em cubos'],['pimentao',120,'1 pimentão vermelho'],['cenoura',80,'1 cenoura'],['amendoim',30,'2 colheres (sopa)'],['tamari',20,'1½ colher (sopa)'],['gengibre',5,'1 colher (chá) ralado'],['cebolinha',10,'2 colheres (sopa)'],['azeite',10,'2 colheres (chá)'],['arroz',100,'½ xícara cru']],['Doure o frango no azeite em fogo alto.','Junte pimentão, cenoura e gengibre e salteie 4 min.','Acrescente o tamari, o amendoim e a cebolinha. Sirva com arroz.'],[540,42,50,18,4],'Versão caseira sem o shoyu comum (que leva trigo) e sem cebola.','Amendoim → castanha-de-caju, só se você tolerar (é alta em FODMAP).','',['#d0533f','#d9a07a','#efe3c4'],'Pimentão vermelho, cenoura e amendoim são baixos em FODMAP nas porções usadas.'],
+['f5','Strogonoff de frango sem lactose com arroz',['almoco'],30,2,'proteina semacucar',[['frango',300,'1 peito em tiras'],['tomate',150,'1½ tomate'],['cremeSL',100,'½ caixinha'],['azeite',10,'2 colheres (chá)'],['arroz',100,'½ xícara cru'],['batata',200,'2 batatas, para assar']],['Asse a batata em palitos com um fio de azeite (200 °C, 25 min), no lugar da batata palha.','Doure o frango, junte o tomate picado e cozinhe 8 min.','Desligue o fogo e misture o creme de leite sem lactose. Sirva com arroz e batata.'],[600,42,58,20,3],'O prato favorito em versão sem lactose, sem cebola e sem champignon.','Creme de leite sem lactose → leite de coco (se houver alergia à proteína do leite).','',['#e8a13a','#f4efe4','#e8c77a'],'Sem cebola e sem champignon (ricos em FODMAP). Contém proteína do leite.'],
+['f6','Canja de galinha',['almoco','ceia'],40,3,'lowfodmap semacucar economico proteina',[['frango',300,'1 peito'],['arroz',90,'½ xícara cru'],['cenoura',120,'1 cenoura grande'],['batata',150,'1 batata'],['cebolinha',15,'3 colheres (sopa)'],['salsinha',10,'a gosto'],['azeite',10,'2 colheres (chá)']],['Cozinhe o frango em 1,5 L de água com sal por 20 min; retire e desfie.','No caldo, cozinhe arroz, cenoura e batata em cubos por 15 min.','Volte o frango e finalize com cebolinha, salsinha e azeite.'],[330,28,36,7,2.5],'Leve e reconfortante, boa para dias de intestino sensível.','Batata → mandioquinha.','Congela bem por até 2–3 meses.',['#f2d36b','#e07b39','#efe8d6']],
+['f7','Sobrecoxa assada com arroz e brócolis',['almoco'],50,2,'proteina lowfodmap semacucar poucos',[['sobrecoxa',400,'4 sobrecoxas sem pele'],['arroz',100,'½ xícara cru'],['brocolis',150,'1½ xícara de floretes'],['limao',1,'1 limão'],['azeite',10,'2 colheres (chá)'],['oregano',1,'a gosto']],['Tempere as sobrecoxas com limão, orégano, sal e azeite.','Asse a 200 °C por 40 min, virando na metade.','Sirva com arroz e brócolis no vapor (5 min).'],[560,40,48,22,4],'Sobrecoxa fica suculenta no forno sem nenhum molho pronto.','Brócolis → abobrinha.','',['#c9763a','#f4efe4','#3f7a3a'],'Use os floretes do brócolis: os talos têm mais frutanos.'],
+['f8','Risoto de frango com açafrão (sem queijo)',['almoco'],40,2,'proteina lowfodmap semacucar',[['frango',250,'1 peito em cubos'],['arborio',160,'¾ xícara'],['cenoura',60,'½ cenoura ralada'],['abobrinha',100,'½ abobrinha em cubos'],['acafrao',1,'½ colher (chá)'],['azeite',20,'4 colheres (chá)'],['cebolinha',10,'2 colheres (sopa)']],['Doure o frango em metade do azeite e reserve.','Refogue o arroz no resto do azeite com cúrcuma e vá juntando água quente, uma concha por vez, mexendo (18 min).','Junte cenoura, abobrinha e o frango no final. A cremosidade vem do amido do arroz.'],[560,36,70,13,3],'Risoto cremoso sem manteiga e sem queijo.','Abobrinha → abóbora.','',['#f2c94c','#d9a07a','#7c9a3d']],
+['f9','Frango ao molho de tomate com arroz e abobrinha',['almoco'],30,2,'proteina lowfodmap semacucar economico',[['frango',300,'1 peito em cubos'],['tomate',300,'3 tomates'],['abobrinha',130,'½ abobrinha'],['azeite',15,'1 colher (sopa)'],['oregano',1,'a gosto'],['salsinha',5,'a gosto'],['arroz',100,'½ xícara cru']],['Doure o frango no azeite.','Junte o tomate picado e o orégano e cozinhe 10 min, até formar molho.','Acrescente a abobrinha por 5 min e sirva com arroz.'],[480,38,52,12,3.5],'Molho de tomate caseiro, sem os molhos prontos que costumam levar cebola, alho e açúcar.','Frango → patinho moído.','Rende 2; geladeira até 3–4 dias.',['#d0533f','#f4efe4','#7c9a3d']],
+['s1','Banana assada com canela',['sobremesa'],15,1,'semacucar poucos rapido economico',[['banana',1,'1 unidade'],['canela',1,'a gosto'],['castanha',1,'1 unidade picada']],['Asse a banana com casca a 200 °C por 12 min (ou na frigideira, tampada).','Abra, polvilhe canela e castanha.'],[130,2,26,3.5,2.5],'O calor realça a doçura natural da fruta, sem açúcar adicionado.','Banana → abacaxi grelhado.','',['#f2d36b','#8b6a4a','#efe8d6']],
+['s2','Sorvete de banana com cacau',['sobremesa'],5,1,'semacucar poucos',[['banana',1,'1 unidade madura congelada'],['cacau',5,'1 colher (sopa)'],['pasta',10,'2 colheres (chá)']],['Congele a banana em rodelas.','Bata no processador com cacau e pasta até ficar cremoso.'],[190,5,28,7,4],'Sobremesa gelada só com fruta: o doce vem da própria banana.','Pasta de amendoim → bebida vegetal.','Deixe bananas maduras congeladas para a semana.',['#6b4b3a','#f2d36b','#b07a45'],'Banana madura é rica em frutanos; na fase de restrição prefira a sobremesa de morango.'],
+['s3','Morango com iogurte e cacau',['sobremesa','lanche'],3,1,'lowfodmap semacucar rapido poucos',[['morango',100,'6 morangos'],['iog',100,'½ pote'],['cacau',3,'1 colher (chá)']],['Corte os morangos, cubra com iogurte e polvilhe cacau.'],[110,5,14,3.5,2.5],'Cacau 100% dá sabor de chocolate sem açúcar.','Iogurte → iogurte vegetal.','',['#d94a4a','#f4efe4','#6b4b3a']],
+['n1','Bebida vegetal morna com canela',['ceia'],3,1,'rapido poucos lowfodmap semacucar',[['bebVeg',200,'1 xícara'],['canela',1,'1 pitada']],['Aqueça sem ferver e polvilhe canela.'],[45,1,2,3.5,0.5],'Ceia leve, só quando houver fome à noite.','Bebida de amêndoas → leite sem lactose.','',['#efe3c4','#8b6a4a','#f4efe4']]];
+const REC=RR.map(r=>({id:r[0],n:r[1],tipos:r[2],min:r[3],rend:r[4],tags:['sg','sl',...r[5].split(' '),...(r[6].some(i=>['frango','sobrecoxa'].includes(i[0]))&&r[6].some(i=>['arroz','arborio'].includes(i[0]))?['frango']:[])],ings:r[6],passos:r[7],nut:r[8],why:r[9],subs:r[10],prep:r[11],cores:r[12],fod:r[13]||''}));
+const RID=Object.fromEntries(REC.map(r=>[r.id,r]));
+
+// alimentos: [nome,cat,glúten,lactose,FODMAP,porção,nutri/100g,benefícios,cuidados,substituições,classe,refs,forma,cor]
+const FF=[
+['Ovo','Proteínas','sem','sem','baixo','1–2 unidades','≈146 kcal · 13 g prot · 9 g gord','Proteína de alto valor biológico, colina, vitamina B12.','Alergia a ovo é outra condição: se houver, excluir.','Tofu firme',1,'guia','ovo','#f2c94c'],
+['Frango','Proteínas','sem','sem','baixo','100–150 g','≈159 kcal · 32 g prot (grelhado)','Proteína magra e versátil.','Empanados e temperados prontos podem ter trigo ou leite: leia o rótulo.','Peixe, ovos',1,'guia','carne','#d9a07a'],
+['Peixes (tilápia, sardinha)','Proteínas','sem','sem','baixo','100–150 g','≈96 kcal · 20 g prot (tilápia crua)','Sardinha traz ômega-3 e cálcio.','Peixes empanados ou em molho: rótulo.','Frango',1,'guia','peixe','#8fa0a8'],
+['Carne bovina','Proteínas','sem','sem','baixo','100–120 g','≈219 kcal · 36 g prot (patinho cozido)','Ferro de boa absorção, zinco, B12.','Embutidos (salsicha, presunto) são ultraprocessados e podem ter glúten/leite.','Frango, ovos',1,'guia','carne','#8a4a35'],
+['Tofu firme','Proteínas','sem','sem','baixo','≈150 g (firme)','≈76–144 kcal · 8–15 g prot','Proteína vegetal; cálcio quando coagulado com sais de cálcio.','Tofu macio (silken) é alto em FODMAP. Molhos de soja comuns têm trigo.','Ovos',1,'monash','pote','#efe8d6'],
+['Feijão carioca','Proteínas','sem','sem','alto','½ concha cozido e escorrido','≈76 kcal · 4,8 g prot · 8,5 g fibra (cozido)','Fibra, ferro, folato; base do prato brasileiro.','Rico em GOS: pode causar gases e inchaço na SII. Não precisa ser proibido: ajuste porção e tolerância.','Lentilha em conserva lavada (porção pequena)',2,'monash guia','grao','#7a4a32'],
+['Lentilha','Proteínas','sem','sem','depende','Conserva lavada, porção pequena','≈93 kcal · 6,3 g prot · 7,9 g fibra (cozida)','Ferro e fibra a baixo custo.','Lentilha seca cozida tem mais GOS que a em conserva lavada.','Feijão, grão-de-bico',2,'monash','grao','#a0603a'],
+['Grão-de-bico','Proteínas','sem','sem','depende','Conserva lavada, porção pequena','≈164 kcal · 8,9 g prot · 7,6 g fibra (cozido)','Proteína vegetal e fibra.','Porções grandes concentram GOS.','Lentilha',2,'monash','grao','#d9b26a'],
+['Arroz','Carboidratos e cereais','sem','sem','baixo','4–6 colheres (sopa) cozido','≈128 kcal · 2,5 g prot (cozido)','Base energética, barata e naturalmente sem glúten.','Integral traz mais fibra.','Batata, mandioca',1,'guia monash','grao','#f4efe4'],
+['Batata','Carboidratos e cereais','sem','sem','baixo','1 média','≈52 kcal · 1,2 g fibra (cozida)','Potássio e vitamina C.','Batata frita industrial: verificar óleo e empanamento.','Mandioca, arroz',1,'monash','raiz','#e8c77a'],
+['Batata-doce','Carboidratos e cereais','sem','sem','depende','≈75 g baixo; mais que isso, manitol','≈77 kcal · 2,2 g fibra (cozida)','Vitamina A e fibra.','Em porções maiores aumenta o manitol (um poliol).','Batata, abóbora',1,'monash','raiz','#d58a4a'],
+['Mandioca','Carboidratos e cereais','sem','sem','baixo','1 pedaço médio','≈125 kcal · 1,6 g fibra (cozida)','Energia, barata, regional.','—','Batata',1,'monash guia','raiz','#f1e2b8'],
+['Inhame / cará','Carboidratos e cereais','sem','sem','na','1 pedaço médio','≈97 kcal (cozido)','Carboidrato regional, naturalmente sem glúten.','Teor de FODMAP do inhame brasileiro: sem dado confiável localizado.','Batata',1,'guia','raiz','#c9b48a'],
+['Milho e pipoca','Carboidratos e cereais','sem','sem','depende','Pipoca: porção média; milho verde: ½ espiga','≈98 kcal (milho cozido)','Cereal integral (pipoca).','Milho verde em porção grande é mais rico em FODMAP. Flocão: rótulo, risco de contaminação.','Arroz',1,'monash','grao','#f2c94c'],
+['Quinoa','Carboidratos e cereais','sem','sem','baixo','½ xícara cozida','≈120 kcal · 4,4 g prot · 2,8 g fibra','Proteína completa e fibra.','Mais cara: arroz cumpre papel semelhante.','Arroz',1,'monash','grao','#efe3c4'],
+['Aveia certificada sem glúten','Carboidratos e cereais','risco','sem','depende','≈½ xícara de flocos','≈394 kcal · 13,9 g prot · 9 g fibra (crua)','Beta-glucana (fibra solúvel).','A aveia comum é contaminada com trigo. Mesmo a pura pode não ser tolerada por uma minoria de celíacos: inclusão com orientação.','Flocos de arroz, quinoa em flocos',2,'essd acg-cd','grao','#e9dcc0'],
+['Tapioca / polvilho','Carboidratos e cereais','sem','sem','baixo','2–3 colheres (sopa) de goma','≈240 kcal (goma hidratada)','Base sem glúten versátil.','Pouca fibra e proteína: combine com recheio.','Cuscuz de milho',1,'guia','grao','#f4efe4'],
+['Trigo, centeio, cevada e malte','Carboidratos e cereais','contem','sem','alto','—','—','—','Fontes de glúten. Para quem decidiu excluir o glúten, evitar (pão, massas, biscoitos, cerveja de cevada, extrato de malte). Antes de excluir, veja a nota sobre exames de doença celíaca.','Arroz, milho, mandioca, quinoa, batata',3,'acg-cd essd lei10674','grao','#c9a26a'],
+['Banana-prata','Frutas','sem','sem','depende','1 unidade firme','≈98 kcal · 2 g fibra','Potássio; doçura natural para receitas.','Quanto mais madura, mais frutanos.','Mamão',1,'monash','fruta','#f2d36b'],
+['Laranja','Frutas','sem','sem','baixo','1 média','≈45 kcal · vitamina C','Vitamina C e fibra (inteira).','Suco: concentra açúcares e perde fibra; prefira a fruta.','Tangerina',1,'monash who-sugar','fruta','#f39a4e'],
+['Morango','Frutas','sem','sem','baixo','≈5 morangos','≈30 kcal · vitamina C','Baixa caloria e muito sabor.','—','Kiwi',1,'monash','fruta','#d94a4a'],
+['Kiwi','Frutas','sem','sem','baixo','2 pequenos','≈51 kcal · 2,7 g fibra','Vitamina C; estudado na constipação.','—','Mamão',1,'monash','fruta','#8fae3c'],
+['Mamão','Frutas','sem','sem','baixo','1 fatia média','≈40 kcal · 1 g fibra','Ajuda o trânsito intestinal.','—','Kiwi',1,'monash','fruta','#f39a4e'],
+['Abacaxi','Frutas','sem','sem','baixo','1 xícara','≈48 kcal','Vitamina C.','—','Laranja',1,'monash','fruta','#f2c94c'],
+['Maçã e pera','Frutas','sem','sem','alto','—','≈56 kcal (maçã)','Fibra e praticidade.','Ricas em frutose em excesso e sorbitol: costumam piorar sintomas na SII. Sem SII, são ótimas.','Laranja, kiwi',2,'monash','fruta','#c94a3a'],
+['Manga e melancia','Frutas','sem','sem','alto','—','≈64 kcal (manga)','Vitamina A e C.','Altas em frutose (manga) e frutose/manitol (melancia): avalie tolerância.','Mamão, abacaxi',2,'monash','fruta','#e8a13a'],
+['Cenoura','Vegetais e legumes','sem','sem','baixo','1 média','≈34 kcal · 3,2 g fibra','Vitamina A; crua ou cozida.','—','Abóbora',1,'monash','raiz','#e07b39'],
+['Abobrinha','Vegetais e legumes','sem','sem','depende','≈65 g baixo','≈19 kcal','Leve e versátil.','Em porções grandes aumenta o FODMAP.','Chuchu, berinjela',1,'monash','folha','#7c9a3d'],
+['Tomate','Vegetais e legumes','sem','sem','baixo','1 pequeno','≈15 kcal · licopeno','Licopeno e vitamina C.','Molhos prontos podem ter cebola, alho e açúcar.','Pimentão vermelho',1,'monash','fruta','#d0533f'],
+['Espinafre e couve','Vegetais e legumes','sem','sem','baixo','1 xícara de folhas','≈16–30 kcal','Folato, vitamina K, ferro não heme.','—','Alface',1,'monash','folha','#3f7a3a'],
+['Alface e pepino','Vegetais e legumes','sem','sem','baixo','à vontade (porção usual)','≈11–15 kcal','Hidratação e volume no prato.','—','Rúcula',1,'monash','folha','#8fbf5a'],
+['Brócolis','Vegetais e legumes','sem','sem','depende','≈¾ xícara de floretes','≈25 kcal · 3,4 g fibra (cozido)','Fibra, vitamina C e K.','Os talos têm mais frutanos que os floretes.','Abobrinha',1,'monash','folha','#3f7a3a'],
+['Abóbora cabotiá','Vegetais e legumes','sem','sem','baixo','1 xícara','≈48 kcal','Vitamina A; ótima para sopas.','—','Cenoura',1,'monash','raiz','#f39a4e'],
+['Cebola e alho','Vegetais e legumes','sem','sem','alto','—','—','Sabor e compostos bioativos.','Ricos em frutanos: gatilhos comuns na SII. Fora da SII, não há motivo para evitar. Dica: cebolinha (parte verde) e azeite aromatizado com alho são baixos em FODMAP.','Cebolinha verde, gengibre, ervas',2,'monash sultan','raiz','#e9dcc0'],
+['Couve-flor e cogumelos','Vegetais e legumes','sem','sem','alto','—','≈23 kcal','Fibra e vitaminas.','Ricos em manitol (poliol).','Brócolis (floretes), abobrinha',2,'monash','folha','#efe8d6'],
+['Azeite de oliva','Gorduras boas','sem','sem','baixo','1 colher (sopa)','≈884 kcal/100 ml','Gordura monoinsaturada; polifenóis (extravirgem).','Calórico: use com medida.','Óleo de canola',1,'guia','pote','#c8b44a'],
+['Abacate','Gorduras boas','sem','sem','depende','≈30 g baixo','≈96 kcal · 6 g fibra','Gordura boa, potássio e fibra.','Porções maiores têm mais sorbitol.','Azeite, castanhas',2,'monash','fruta','#6f9a3f'],
+['Castanha-do-pará','Gorduras boas','sem','sem','baixo','1–3 unidades','≈643 kcal · 14,5 g prot','Muito rica em selênio: 1–3 por dia bastam.','Excesso diário de selênio não é desejável.','Amendoim',1,'monash','semente','#6b4b3a'],
+['Amêndoas','Gorduras boas','sem','sem','depende','≈10 unidades baixo','≈581 kcal','Vitamina E, magnésio.','Porções maiores têm mais GOS.','Castanha-do-pará',2,'monash','semente','#b07a45'],
+['Castanha-de-caju e pistache','Gorduras boas','sem','sem','alto','—','≈570 kcal','Gorduras boas.','Altos em GOS/frutanos: avaliar tolerância na SII.','Amendoim, castanha-do-pará',2,'monash','semente','#d9b26a'],
+['Pasta de amendoim sem açúcar','Gorduras boas','sem','sem','baixo','1 colher (sopa)','≈590 kcal · 25 g prot','Proteína e gordura boa.','Verifique: só amendoim (e sal). Evite versões com açúcar, xarope ou soro de leite.','Castanhas',1,'monash rdc727','pote','#b07a45'],
+['Chia e linhaça','Gorduras boas','sem','sem','baixo','1 colher (sopa)','≈486 kcal · 34 g fibra (chia)','Fibra (inclusive solúvel) e ômega-3 vegetal.','Aumente aos poucos e beba água.','—',1,'monash acg-ibs','semente','#3a3a3a'],
+['Leite de vaca comum','Laticínios e substitutos','sem','contem','alto','—','≈61 kcal · 3,2 g prot · ≈4,7 g lactose','Cálcio e proteína.','Na intolerância, muitas pessoas toleram até ≈12 g de lactose (≈1 copo), sobretudo junto de refeições. Na alergia à proteína do leite, deve ser excluído.','Leite sem lactose; bebida vegetal com cálcio',2,'shaukat misselwitz','copo','#f4efe4'],
+['Leite e iogurte sem lactose','Laticínios e substitutos','sem','sem','baixo','1 copo / 1 pote','≈60 kcal · 3 g prot','Mantêm cálcio e proteína do leite.','Têm a proteína do leite: NÃO servem para alergia à proteína do leite.','Bebidas vegetais fortificadas',1,'facioni rdc727','copo','#f4efe4'],
+['Queijos curados (parmesão, meia-cura)','Laticínios e substitutos','sem','baixo','baixo','1–2 fatias','≈453 kcal (parmesão)','Lactose naturalmente muito baixa pela maturação.','Contêm proteína do leite. Alto em sódio e gordura saturada.','Queijo sem lactose',1,'misselwitz facioni','pote','#f2d36b'],
+['Bebida vegetal de amêndoas ou arroz','Laticínios e substitutos','sem','sem','baixo','1 copo','≈15–50 kcal','Sem lactose e sem proteína do leite.','Pouca proteína; escolha versões sem açúcar e com cálcio.','Bebida de soja (de proteína isolada)',1,'monash facioni','copo','#efe3c4'],
+['Bebida de soja','Laticínios e substitutos','sem','sem','depende','1 copo','≈40 kcal · 3 g prot','A mais próxima do leite em proteína.','Feita de proteína isolada: baixo FODMAP; feita do grão inteiro: alto.','Bebida de amêndoas',1,'monash','copo','#efe8d6'],
+['Bebida de aveia','Laticínios e substitutos','risco','sem','depende','porção pequena','≈45 kcal','Textura cremosa.','Só se a aveia for certificada sem glúten; porções grandes são mais ricas em FODMAP.','Bebida de amêndoas',2,'monash essd','copo','#e9dcc0'],
+['Mel e açúcar','Outros','sem','sem','depende','—','≈309 kcal (mel)','—','Ambos contam como açúcares livres (OMS). Mel tem frutose em excesso (FODMAP).','Frutas inteiras',2,'who-sugar monash','pote','#e8a13a'],
+['Adoçantes com polióis (sorbitol, xilitol, maltitol)','Outros','sem','sem','alto','—','—','Reduzem açúcar adicionado.','São FODMAPs: podem causar gases e diarreia.','Reduzir o paladar doce aos poucos',2,'monash rdc727','pote','#efe8d6']];
+const CATS=['Proteínas','Carboidratos e cereais','Frutas','Vegetais e legumes','Gorduras boas','Laticínios e substitutos','Outros'];
+const FOODS=FF.map((f,i)=>({i,n:f[0],cat:f[1],gl:f[2],la:f[3],fm:f[4],por:f[5],nut:f[6],ben:f[7],cui:f[8],sub:f[9],cls:f[10],refs:f[11].split(' '),k:f[12],c:f[13]}));
+const CLS={1:'Geralmente compatível',2:'Depende da quantidade e da tolerância',3:'Evitar conforme a restrição'};
+
+const REFS=[
+{id:'acg-ibs',t:'SII',ev:'forte',a:'Lacy BE, Pimentel M, Brenner DM, Chey WD, Keefer LA, Long MD, Moshiree B',y:2021,ti:'ACG Clinical Guideline: Management of Irritable Bowel Syndrome',f:'Am J Gastroenterol. 2021;116(1):17-44',u:'https://doi.org/10.14309/ajg.0000000000001036',r:'Primeira diretriz do American College of Gastroenterology para SII, com método GRADE. Recomenda sorologia para doença celíaca em SII com diarreia, um teste limitado (temporário) de dieta low FODMAP e fibra solúvel em vez de insolúvel.',l:'A recomendação de low FODMAP é condicional, com qualidade de evidência baixa. Diretriz norte-americana.'},
+{id:'bsg-ibs',t:'SII',ev:'forte',a:'Vasant DH, Paine PA, Black CJ, et al.',y:2021,ti:'British Society of Gastroenterology guidelines on the management of irritable bowel syndrome',f:'Gut. 2021;70(7):1214-1240',u:'https://doi.org/10.1136/gutjnl-2021-324598',r:'Diretriz britânica: conselhos dietéticos de primeira linha, low FODMAP como segunda linha conduzida por nutricionista, sinais de alarme que pedem investigação.',l:'Contexto do sistema de saúde do Reino Unido.'},
+{id:'acg-cd',t:'Glúten',ev:'forte',a:'Rubio-Tapia A, Hill ID, Semrad C, Kelly CP, Greer KB, Limketkai BN, Lebwohl B',y:2023,ti:'American College of Gastroenterology Guidelines Update: Diagnosis and Management of Celiac Disease',f:'Am J Gastroenterol. 2023;118(1):59-76',u:'https://doi.org/10.14309/ajg.0000000000002075',r:'A sorologia (anti-transglutaminase IgA + IgA total) deve ser feita enquanto a pessoa ainda consome glúten. Em quem já retirou o glúten, o teste genético HLA-DQ2/DQ8 negativo praticamente afasta a doença. O tratamento é dieta sem glúten rigorosa e por toda a vida, com acompanhamento de nutricionista.',l:'Diretriz norte-americana; algumas recomendações com evidência moderada.'},
+{id:'essd',t:'Glúten',ev:'forte',a:'Al-Toma A, Volta U, Auricchio R, et al.',y:2019,ti:'European Society for the Study of Coeliac Disease (ESsCD) guideline for coeliac disease and other gluten-related disorders',f:'United European Gastroenterol J. 2019;7(5):583-613',u:'https://doi.org/10.1177/2050640619844125',r:'Diretriz europeia sobre doença celíaca, alergia ao trigo e sensibilidade ao glúten não celíaca; aveia pura e não contaminada é tolerada pela maioria dos celíacos, mas não por todos.',l:'Parte das recomendações baseadas em consenso de especialistas.'},
+{id:'salerno',t:'Glúten',ev:'moderada',a:'Catassi C, Elli L, Bonaz B, et al.',y:2015,ti:"Diagnosis of Non-Celiac Gluten Sensitivity (NCGS): The Salerno Experts' Criteria",f:'Nutrients. 2015;7(6):4966-4977',u:'https://doi.org/10.3390/nu7064966',r:'Define como confirmar a sensibilidade ao glúten não celíaca: primeiro excluir doença celíaca e alergia ao trigo; depois resposta à dieta sem glúten e reintrodução cega controlada.',l:'Consenso de especialistas; o protocolo cego é pouco usado na prática clínica.'},
+{id:'shaukat',t:'Lactose',ev:'moderada',a:'Wilt TJ, Shaukat A, Shamliyan T, et al.',y:2010,ti:'Lactose Intolerance and Health (AHRQ Evidence Report nº 192); síntese publicada em Ann Intern Med. 2010;152(12):797-803',f:'Agency for Healthcare Research and Quality',u:'https://www.ncbi.nlm.nih.gov/books/NBK44616/',r:'Revisão sistemática: a maioria das pessoas com intolerância ou má absorção de lactose tolera 12–15 g de lactose (cerca de 1 copo de leite); 24 g divididos ao longo do dia costumam ser tolerados.',l:'Muitos estudos avaliaram má absorção, não intolerância sintomática; estudos pequenos.'},
+{id:'misselwitz',t:'Lactose',ev:'moderada',a:'Misselwitz B, Butter M, Verbeke K, Fox MR',y:2019,ti:'Update on lactose malabsorption and intolerance: pathogenesis, diagnosis and clinical management',f:'Gut. 2019;68(11):2080-2091',u:'https://doi.org/10.1136/gutjnl-2019-318404',r:'Revisão: diferencia má absorção de lactose (deficiência de lactase) de intolerância (sintomas). Restringir a lactose sem excluir todos os laticínios costuma bastar; queijos maturados e iogurte são melhor tolerados.',l:'Revisão narrativa.'},
+{id:'facioni',t:'Lactose',ev:'moderada',a:'Facioni MS, Raspini B, Pivari F, Dogliotti E, Cena H',y:2020,ti:'Nutritional management of lactose intolerance: the importance of diet and food labelling',f:'J Transl Med. 2020;18:260',u:'https://doi.org/10.1186/s12967-020-02429-2',r:'Revisão sobre manejo da intolerância à lactose: manter fontes de cálcio, ler rótulos e individualizar a restrição.',l:'Revisão narrativa; foco europeu de rotulagem.'},
+{id:'whelan',t:'FODMAP',ev:'moderada',a:'Whelan K, Martin LD, Staudacher HM, Lomer MCE',y:2018,ti:'The low FODMAP diet in the management of irritable bowel syndrome: an evidence-based review of FODMAP restriction, reintroduction and personalisation in clinical practice',f:'J Hum Nutr Diet. 2018;31(2):239-255',u:'https://doi.org/10.1111/jhn.12530',r:'Descreve as três etapas (restrição, reintrodução, personalização) e a importância do acompanhamento por nutricionista para evitar restrição desnecessária.',l:'Revisão; evidência sobre reintrodução e personalização ainda é limitada.'},
+{id:'sultan',t:'FODMAP',ev:'moderada',a:'Sultan N, Varney JE, Halmos EP, Biesiekierski JR, Yao CK, Muir JG, Gibson PR, Tuck CJ',y:2022,ti:'How to Implement the 3-Phase FODMAP Diet Into Gastroenterological Practice',f:'J Neurogastroenterol Motil. 2022;28(3):343-356',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9274476/',r:'Guia prático do grupo de Monash: o objetivo final é manter o controle dos sintomas com a maior ingestão de FODMAP possível; a restrição é uma fase, não a dieta definitiva.',l:'Revisão de implementação prática.'},
+{id:'halmos',t:'FODMAP',ev:'moderada',a:'Halmos EP, Power VA, Shepherd SJ, Gibson PR, Muir JG',y:2014,ti:'A diet low in FODMAPs reduces symptoms of irritable bowel syndrome',f:'Gastroenterology. 2014;146(1):67-75',u:'https://doi.org/10.1053/j.gastro.2013.09.046',r:'Ensaio cruzado controlado: dieta low FODMAP reduziu sintomas gerais de SII em comparação com dieta australiana típica.',l:'Amostra pequena (≈30 pessoas com SII), curta duração, refeições fornecidas.'},
+{id:'monash',t:'FODMAP',ev:'moderada',a:'Monash University — Departamento de Gastroenterologia',y:2026,ti:'The Monash University Low FODMAP Diet: 3-step FODMAP diet',f:'Material educativo e aplicativo com teores medidos em laboratório',u:'https://www.monashfodmap.com/ibs-central/i-have-ibs/starting-the-low-fodMAP-diet/',r:'Fase 1 por 2–6 semanas trocando alimentos ricos em FODMAP por alternativas; se não houver melhora, voltar à alimentação habitual. Depois reintrodução por grupo e personalização. As porções deste app são aproximações: confira os valores atuais no aplicativo da Monash.',l:'Teores medidos em alimentos australianos e de outros países; podem variar no Brasil.'},
+{id:'who-sugar',t:'Açúcar',ev:'forte',a:'Organização Mundial da Saúde',y:2015,ti:'Guideline: Sugars intake for adults and children',f:'Genebra: OMS; 2015',u:'https://www.who.int/publications/i/item/9789241549028',r:'Açúcares livres abaixo de 10% da energia diária (recomendação forte) e, idealmente, abaixo de 5% (≈25 g/dia). A diretriz não se aplica aos açúcares das frutas e vegetais frescos nem aos naturalmente presentes no leite.',l:'A meta de 5% é condicional, baseada em evidência de qualidade muito baixa.'},
+{id:'guia',t:'Alimentação geral',ev:'norma',a:'Brasil. Ministério da Saúde',y:2014,ti:'Guia Alimentar para a População Brasileira, 2ª edição',f:'Brasília: Ministério da Saúde; 2014',u:'https://bvsms.saude.gov.br/bvs/publicacoes/guia_alimentar_populacao_brasileira_2ed.pdf',r:'Basear a alimentação em alimentos in natura e minimamente processados, limitar processados e evitar ultraprocessados; cozinhar e planejar as compras.',l:'Guia populacional, não clínico.'},
+{id:'reynolds',t:'Fibras',ev:'forte',a:'Reynolds A, Mann J, Cummings J, Winter N, Mete E, Te Morenga L',y:2019,ti:'Carbohydrate quality and human health: a series of systematic reviews and meta-analyses',f:'Lancet. 2019;393(10170):434-445',u:'https://doi.org/10.1016/S0140-6736(18)31809-9',r:'Consumo de 25–29 g de fibra por dia associou-se a menor mortalidade e menor risco de doenças crônicas.',l:'Dados majoritariamente observacionais para desfechos clínicos.'},
+{id:'rdc727',t:'Rotulagem',ev:'norma',a:'ANVISA',y:2022,ti:'RDC nº 727, de 1º de julho de 2022 — rotulagem dos alimentos embalados',f:'Diário Oficial da União',u:'https://antigo.anvisa.gov.br/documents/10181/6503668/(1)RDC_727_2022_COMP.pdf/8167fbac-395a-4189-ab43-024e4d3aa667',r:'Consolida as regras de rotulagem: advertências de alergênicos ("ALÉRGICOS: CONTÉM…" e "PODE CONTER…"), advertência "CONTÉM LACTOSE" e regras para alegações sobre lactose.',l:'A ANVISA abriu revisão desta norma em 2025: confira a versão vigente.'},
+{id:'lei10674',t:'Rotulagem',ev:'norma',a:'Brasil',y:2003,ti:'Lei nº 10.674, de 16 de maio de 2003',f:'Presidência da República',u:'https://www.planalto.gov.br/ccivil_03/leis/2003/l10.674.htm',r:'Obriga todos os alimentos embalados a declarar "CONTÉM GLÚTEN" ou "NÃO CONTÉM GLÚTEN". Segundo a ANVISA, "pode conter glúten" não é permitido atualmente.',l:'Não fixa limite em ppm; a ANVISA estuda regulamentação complementar.'},
+{id:'rdc429',t:'Rotulagem',ev:'norma',a:'ANVISA',y:2020,ti:'RDC nº 429/2020 e IN nº 75/2020 — rotulagem nutricional e rotulagem frontal',f:'Diário Oficial da União',u:'',r:'Tabela nutricional com açúcares totais e adicionados; lupa frontal "ALTO EM AÇÚCAR ADICIONADO" a partir de 15 g/100 g (sólidos) ou 7,5 g/100 ml (líquidos).',l:'Confira o texto vigente no portal da ANVISA.'},
+{id:'usda',t:'Segurança alimentar',ev:'norma',a:'USDA Food Safety and Inspection Service',y:2020,ti:'Leftovers and Food Safety',f:'USDA FSIS',u:'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety',r:'Sobras devem ir à geladeira em até 2 horas e ser consumidas em 3–4 dias; no congelador mantêm-se seguras por mais tempo, com melhor qualidade em 3–4 meses.',l:'Orientação norte-americana.'},
+{id:'sicherer',t:'Alergia',ev:'moderada',a:'Sicherer SH, Sampson HA',y:2018,ti:'Food allergy: A review and update on epidemiology, pathogenesis, diagnosis, prevention, and management',f:'J Allergy Clin Immunol. 2018;141(1):41-58',u:'https://doi.org/10.1016/j.jaci.2017.11.003',r:'Revisão sobre alergia alimentar: resposta imune (IgE ou não IgE) a proteínas, diferente das intolerâncias; diagnóstico com especialista.',l:'Revisão narrativa.'},
+{id:'pdf',t:'Revisão de exemplo',ev:'preliminar',a:'Silva TR, Silva Junior C, Silva JP',y:2025,ti:'Abordagem nutricional para condições alimentares de alergias — uma revisão integrativa',f:'Trabalho acadêmico, Curso de Nutrição, FAIP',u:'',r:'Revisão de graduação sobre alergia ao leite, intolerância à lactose, sensibilidade ao glúten e doença celíaca. Útil como panorama introdutório.',l:'Vários estudos da Tabela 1 (Vieira 2019, Martins 2022, Jones 2021, Wang 2021 e outros) não foram localizados em buscas; os periódicos citados não parecem existir. O dado de 10,8% de alergia em adultos vem de Gupta et al., JAMA Netw Open 2019, não de Sicherer & Sampson. Por isso, este app não usa a Tabela 1 como fonte.'}];
+const RF=Object.fromEntries(REFS.map(r=>[r.id,r]));
+
+const SLOTS=[['cafe','Café da manhã','07:30'],['lmanha','Lanche da manhã','10:00'],['almoco','Almoço','12:30'],['ltarde','Lanche da tarde','16:00'],['jantar','Jantar','19:30'],['ceia','Ceia','21:30']];
+const SLOTPOOL={cafe:['cafe'],lmanha:['lanche'],almoco:['almoco'],ltarde:['lanche','sobremesa'],jantar:['almoco','cafe'],ceia:['ceia','sobremesa']};
+const DIAS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+const COND=[['lactose','Intolerância à lactose'],['aplv','Alergia à proteína do leite'],['gluten','Exclusão do glúten'],['celiaca','Doença celíaca'],['sncg','Sensibilidade ao glúten não celíaca'],['sii','Síndrome do intestino irritável'],['acucar','Redução de açúcar']];
+const STAT={nao:'Não se aplica',relatado:'Relatado por mim (sem confirmação)',suspeita:'Suspeita / em investigação',confirmado:'Confirmado por profissional',escolha:'Escolha pessoal'};
+const SINT=[['dor','Dor abdominal'],['inchaco','Inchaço'],['gases','Gases'],['urg','Urgência / diarreia'],['const','Constipação']];
+
+/* ================= ESTADO ================= */
+const use=n=>{try{return typeof claude!=='undefined'&&claude.use?Promise.resolve(claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const TODAY=ymd(new Date());
+const dIdx=d=>(d.getDay()+6)%7;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmtQ=(q,u)=>{const v=Math.round(q*10)/10;return u==='g'||u==='ml'?(v>=1000?(v/1000).toLocaleString('pt-BR')+(u==='g'?' kg':' L'):Math.round(v)+' '+u):(v.toLocaleString('pt-BR')+' '+(u==='un'?(v>1?'unid.':'unid.'):u+(v>1&&u!=='pitada'?'s':'')))};
+
+function defaults(){return{v:1,
+perfil:{nome:'',cond:{lactose:'relatado',aplv:'nao',gluten:'escolha',celiaca:'suspeita',sncg:'suspeita',sii:'suspeita',acucar:'escolha'},testeCel:'nao',alergias:'',gosta:'',naoGosta:'',costuma:'',orcamento:'',tempo:'30',fora:'2',equip:'Fogão, forno, panela de pressão, liquidificador'},
+horarios:Object.fromEntries(SLOTS.map(s=>[s[0],s[2]])),plano:null,favs:[],feito:{},agua:{},
+compras:{ok:{},extras:[],precos:{}},despensa:[
+{id:uid(),n:'Arroz branco',q:'2 kg',val:ymd(addD(new Date(),200)),comp:TODAY,loc:'Armário',ex:1},
+{id:uid(),n:'Ovos',q:'12 unidades',val:ymd(addD(new Date(),12)),comp:TODAY,loc:'Geladeira',ex:1},
+{id:uid(),n:'Banana-prata',q:'6 unidades',val:ymd(addD(new Date(),3)),comp:TODAY,loc:'Fruteira',ex:1},
+{id:uid(),n:'Cenoura',q:'500 g',val:ymd(addD(new Date(),9)),comp:TODAY,loc:'Geladeira',ex:1}],
+produtos:[],agenda:[],ui:{}}}
+let S=defaults(),D={entries:[]};
+try{const l=localStorage.getItem('mga-estado');if(l)S=Object.assign(defaults(),JSON.parse(l));const d=localStorage.getItem('mga-diario');if(d)D=JSON.parse(d)}catch(e){}
+let dbRef=null,dbDiar=null,mode='local',writing=false,dirty=false,timer=null;
+function setSave(t){const s=document.querySelector('#save span');if(s)s.textContent=t}
+function save(){try{localStorage.setItem('mga-estado',JSON.stringify(S));localStorage.setItem('mga-diario',JSON.stringify(D))}catch(e){}
+  dirty=true;setSave('Salvando…');clearTimeout(timer);timer=setTimeout(flush,1200)}
+async function flush(){if(!dirty)return;if(mode!=='conta'){dirty=false;setSave(mode==='local'?'Salvo neste navegador':'Salvo');return}
+  if(writing){timer=setTimeout(flush,800);return}writing=true;dirty=false;
+  try{await dbRef.set(JSON.parse(JSON.stringify(S)));const cut=ymd(addD(new Date(),-180));D.entries=D.entries.filter(e=>e.d>=cut);await dbDiar.set(JSON.parse(JSON.stringify(D)));setSave('Salvo na sua conta')}
+  catch(e){setSave(e&&e.code==='quota_exceeded'?'Espaço cheio: apague registros antigos':'Não foi possível salvar na conta (salvo neste navegador)')}
+  writing=false;if(dirty)flush()}
+
+/* ================= PLANO ================= */
+function dislikedWords(){return(S.perfil.naoGosta||'').toLowerCase().split(/[,;\n]/).map(s=>s.trim()).filter(s=>s.length>2)}
+function okRec(r){const dw=dislikedWords();if(S.perfil.cond.aplv==='confirmado'||S.perfil.cond.aplv==='suspeita'){if(r.ings.some(i=>['iog','leiteSL','cremeSL'].includes(i[0])))return false}
+  return!dw.some(w=>r.n.toLowerCase().includes(w)||r.ings.some(i=>ING[i[0]].n.toLowerCase().includes(w)))}
+function pantryScore(r){const p=S.despensa.map(x=>x.n.toLowerCase());let s=0;r.ings.forEach(i=>{const nm=ING[i[0]].n.toLowerCase().split(' ')[0];p.forEach((x,j)=>{if(x.includes(nm)){s+=1;const dd=(pd(S.despensa[j].val)-new Date())/864e5;if(dd<=4)s+=2}})});return s}
+function gerarPlano(){const used={},plan=[];const pick=(slot,day,taken)=>{let pool=REC.filter(r=>SLOTPOOL[slot].some(t=>r.tipos.includes(t))&&okRec(r)&&!taken.includes(r.id));
+  pool=pool.map(r=>({r,s:Math.random()*2+pantryScore(r)*.8+(S.favs.includes(r.id)?1:0)-(used[r.id]||0)*2.2})).sort((a,b)=>b.s-a.s);const c=pool[0];if(!c)return'';used[c.r.id]=(used[c.r.id]||0)+1;return c.r.id};
+  for(let d=0;d<7;d++){const day={},taken=[];SLOTS.forEach(([k])=>{if(k==='ceia'){day[k]='';return}const id=pick(k,d,taken);day[k]=id;taken.push(id)});plan.push(day)}
+  S.plano=plan;S.compras.ok={};save()}
+if(!S.plano)gerarPlano();
+
+/* ================= ILUSTRAÇÕES ================= */
+function plate(cores,sz=120){const[a,b,c]=cores;return`<svg viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true"><ellipse cx="62" cy="64" rx="54" ry="54" fill="rgb(0 0 0/.07)"/><circle cx="60" cy="60" r="54" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><circle cx="60" cy="60" r="42" fill="var(--bg)"/><path d="M60 60L60 20A40 40 0 0 1 96 76Z" fill="${a}"/><path d="M60 60L96 76A40 40 0 0 1 30 88Z" fill="${b}"/><path d="M60 60L30 88A40 40 0 0 1 60 20Z" fill="${c}"/><circle cx="60" cy="60" r="40" fill="none" stroke="rgb(255 255 255/.35)" stroke-width="2"/><path d="M30 38a36 36 0 0 1 22-16" stroke="rgb(255 255 255/.6)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`}
+function foodIll(k,c){const sh={
+fruta:`<circle cx="60" cy="64" r="26" fill="${c}"/><path d="M60 38c4-10 14-12 18-10-4 8-10 11-18 10z" fill="#6f9a3f"/><circle cx="51" cy="55" r="6" fill="rgb(255 255 255/.4)"/>`,
+folha:`<path d="M34 82C32 52 54 32 88 32c0 34-20 54-54 50z" fill="${c}"/><path d="M38 78L80 38" stroke="rgb(255 255 255/.5)" stroke-width="3"/>`,
+grao:[...Array(11)].map((_,i)=>`<ellipse cx="${38+(i%4)*14+(i>3&&i<8?7:0)}" cy="${48+Math.floor(i/4)*14}" rx="7" ry="5" fill="${c}" stroke="rgb(0 0 0/.12)"/>`).join(''),
+raiz:`<path d="M30 70c10-20 50-34 62-26 6 10-30 40-58 36-6-2-6-6-4-10z" fill="${c}"/><path d="M90 44l10-10M92 46l12-4" stroke="#6f9a3f" stroke-width="4" stroke-linecap="round"/>`,
+ovo:`<ellipse cx="60" cy="62" rx="30" ry="24" fill="#fffdf8" stroke="var(--line)"/><circle cx="60" cy="62" r="12" fill="${c}"/>`,
+peixe:`<path d="M28 62c14-18 44-18 58 0-14 18-44 18-58 0z" fill="${c}"/><path d="M86 62l14-12v24z" fill="${c}"/><circle cx="42" cy="58" r="3" fill="#2b2f26"/>`,
+carne:`<path d="M34 50c10-14 46-14 54 4 6 16-12 30-34 26-16-2-26-16-20-30z" fill="${c}"/><path d="M48 54c8-4 20-2 24 6" stroke="rgb(255 255 255/.45)" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+copo:`<path d="M44 34h32l-4 52H48z" fill="var(--paper)" stroke="var(--mute)" stroke-width="2"/><path d="M46 50h28l-3 34H49z" fill="${c}"/>`,
+semente:[...Array(7)].map((_,i)=>`<path d="M${36+i*8} ${52+(i%2)*12}c6-6 14-4 14 4s-10 10-14 4z" fill="${c}"/>`).join(''),
+pote:`<rect x="38" y="44" width="44" height="42" rx="8" fill="${c}"/><rect x="34" y="36" width="52" height="12" rx="4" fill="var(--olive)"/>`};
+return`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="50" fill="var(--sand)"/>${sh[k]||sh.pote}</svg>`}
+
+/* ================= UI BASE ================= */
+const V=document.getElementById('view');
+const sheet=document.getElementById('sheet'),sheetc=document.getElementById('sheetc');
+function openSheet(h){sheetc.innerHTML='<button class="x" data-a="close" aria-label="Fechar">×</button>'+h;sheet.classList.add('open');sheetc.scrollTop=0}
+function closeSheet(){sheet.classList.remove('open')}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+const TABS={inicio:[],alimentacao:[['guia','O que comer'],['receitas','Receitas'],['fora','Comer fora'],['alimentos','Alimentos'],['rotulos','Rótulos'],['intestino','Saúde intestinal'],['acucar','Açúcar'],['biblioteca','Biblioteca científica']],
+agenda:[['semana','Semana'],['mes','Mês'],['prep','Meal prep']],mercado:[['lista','Lista de compras'],['despensa','Despensa']],
+acompanhamento:[['diario','Diário'],['relatorios','Relatórios'],['assistente','Assistente'],['perfil','Perfil']]};
+let wkDay=dIdx(new Date()),tab='inicio',sub={},F={q:'',tags:[],tipo:'',cat:'',cls:'',tema:'',ev:''},calM=null,selDay=TODAY,chat=[];
+function subsBar(t){return TABS[t].length?`<div class="subs" role="tablist">${TABS[t].map(([k,l])=>`<button data-a="sub" data-v="${k}" aria-pressed="${sub[t]===k}">${l}</button>`).join('')}</div>`:''}
+function route(){const h=location.hash.slice(1);const[t,s]=h.split('-');tab=TABS[t]?t:'inicio';if(TABS[tab].length){sub[tab]=TABS[tab].some(x=>x[0]===s)?s:(sub[tab]||TABS[tab][0][0])}
+  document.querySelectorAll('.bnav a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===tab?'page':'false'));render();window.scrollTo(0,0)}
+function render(){const f={inicio:vInicio,alimentacao:vAlim,agenda:vAgenda,mercado:vMercado,acompanhamento:vAcomp}[tab];V.innerHTML=f()}
+const tagChips=r=>r.tags.filter(t=>!['sg','sl'].includes(t)).slice(0,4).map(t=>`<span class="chip">${TAGS[t]}</span>`).join(' ');
+const recTile=r=>`<button class="tile" data-a="rec" data-v="${r.id}">${plate(r.cores)}<b>${esc(r.n)}</b><span class="meta"><span>${r.min} min</span><span>${r.rend>1?r.rend+' porções':'1 porção'}</span><span>≈${r.nut[0]} kcal/porção</span>${S.favs.includes(r.id)?'<span>♥ favorita</span>':''}</span><span>${tagChips(r)}</span></button>`;
+
+/* ================= INÍCIO ================= */
+function vInicio(){const d=new Date(),di=dIdx(d),pl=S.plano[di]||{},h=d.getHours();
+const now=pad(h)+':'+pad(d.getMinutes());let nx=SLOTS.find(([k])=>pl[k]&&S.horarios[k]>=now);
+const sauda=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';const nome=S.perfil.nome?', '+esc(S.perfil.nome):'';
+const meals=SLOTS.filter(([k])=>pl[k]).map(([k,l])=>{const r=pl[k]==='fora'?null:RID[pl[k]];const done=S.feito[TODAY+k];
+ return`<div class="meal"><time>${esc(S.horarios[k])}</time><span class="${nx&&nx[0]===k?'nx':''}">${r?plate(r.cores,52):foodIll('pote','#c9b48a')}</span><div><small>${l}</small><br>${r?`<button class="lk" data-a="rec" data-v="${r.id}">${esc(r.n)}</button>`:'<b>Refeição fora de casa</b>'}</div><label class="chk" title="Marcar como feita"><input type="checkbox" data-a="feito" data-v="${k}" ${done?'checked':''}><span class="mute">feito</span></label></div>`}).join('');
+const vence=S.despensa.filter(x=>x.val&&(pd(x.val)-pd(TODAY))/864e5<=3).sort((a,b)=>a.val<b.val?-1:1);
+const lista=shopList();const pend=lista.filter(x=>!S.compras.ok[x.key]).length;
+const agua=S.agua[TODAY]||0;const regHoje=D.entries.filter(e=>e.d===TODAY).length;
+const prox=S.agenda.filter(e=>e.d>=TODAY).sort((a,b)=>(a.d+a.h)<(b.d+b.h)?-1:1).slice(0,3);
+const cel=(['gluten','celiaca'].some(k=>S.perfil.cond[k]!=='nao'))&&S.perfil.cond.celiaca!=='confirmado'&&S.perfil.testeCel!=='sim';
+return`<section class="hero"><div class="today"><p class="mute">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>${sauda}${nome}.</h1>
+<p>${nx?`Próxima refeição às <b>${esc(S.horarios[nx[0]])}</b>: ${nx&&RID[pl[nx[0]]]?esc(RID[pl[nx[0]]].n):'fora de casa'}.`:'As refeições planejadas de hoje terminaram. Bom descanso.'}</p>
+<div class="row" style="margin-top:14px"><a class="btn alt" href="#agenda-semana" style="text-decoration:none;display:inline-flex;align-items:center">Ver semana</a><a class="btn t" href="#acompanhamento-diario" style="text-decoration:none;display:inline-flex;align-items:center">Registrar no diário</a></div><div class="plates">${SLOTS.filter(([k])=>RID[pl[k]]).map(([k])=>plate(RID[pl[k]].cores,120)).join('')}</div></div>
+<div class="card"><h2>Hoje no prato</h2>${meals||'<div class="empty">Nada planejado para hoje. Gere a semana na Agenda.</div>'}</div></section>
+<div style="margin:-16px 0 16px">${quickEat()}</div>
+${cel?`<div class="note" style="margin-bottom:16px"><b>Antes de tirar o glúten: converse sobre exame de doença celíaca.</b> A sorologia (anti-transglutaminase IgA e IgA total) só é confiável enquanto você ainda come glúten. Se já retirou, o teste genético HLA-DQ2/DQ8 pode ajudar a descartar. <button class="btn s alt" data-a="ref" data-v="acg-cd">Ver fonte</button> <button class="btn s alt" data-a="celok">Já fiz ou vou fazer</button></div>`:''}
+<div class="grid">
+<div class="card"><h3>Hidratação</h3><p class="mute">${agua} de 8 copos registrados hoje</p><div class="agua">${[...Array(8)].map((_,i)=>`<button data-a="agua" data-v="${i+1}" class="${i<agua?'on':''}" aria-label="${i+1} copos"></button>`).join('')}</div></div>
+<div class="card"><h3>Despensa</h3>${vence.length?vence.map(x=>`<p><span class="chip c3">${(pd(x.val)-pd(TODAY))/864e5<0?'vencido':'vence '+pd(x.val).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}</span> ${esc(x.n)}</p>`).join('')+'<a href="#mercado-despensa">Ver receitas com o que tenho</a>':'<p class="mute">Nada vencendo nos próximos 3 dias.</p>'}</div>
+<div class="card"><h3>Mercado</h3><p><b style="font-size:28px;font-weight:800">${pend}</b> itens pendentes para a semana.</p><a href="#mercado-lista">Abrir lista</a></div>
+<div class="card"><h3>Diário</h3><p>${regHoje?`${regHoje} registro(s) hoje.`:'Nenhum registro hoje.'}</p><p class="mute">Registrar ajuda a ver padrões para levar ao profissional.</p></div>
+<div class="card"><h3>Próximos compromissos</h3>${prox.length?prox.map(e=>`<p><b>${pd(e.d).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})} ${esc(e.h)}</b> · ${esc(e.t)}</p>`).join(''):'<p class="mute">Nenhum compromisso. Adicione na Agenda.</p>'}</div>
+</div>
+<div class="card" style="margin-top:16px"><h2>Pergunte ao assistente</h2><form data-f="askq" class="row"><input name="q" placeholder="Ex.: posso comer pão de queijo?" aria-label="Pergunta" style="flex:1 1 240px"><button class="btn">Perguntar</button></form>
+<p class="mute" style="font-size:14px">O assistente consulta a biblioteca do app e o seu perfil. Ele não diagnostica nem prescreve.</p></div>`}
+
+/* ================= ALIMENTAÇÃO ================= */
+function vAlim(){const s=sub.alimentacao;return subsBar('alimentacao')+({guia:vGuia,fora:vFora,receitas:vReceitas,alimentos:vAlimentos,rotulos:vRotulos,intestino:vIntestino,acucar:vAcucar,biblioteca:vBiblio})[s]()}
+function vReceitas(){const q=F.q.toLowerCase();let L=REC.filter(r=>(!F.tipo||r.tipos.includes(F.tipo)||(F.tipo==='fav'&&S.favs.includes(r.id)))&&F.tags.every(t=>r.tags.includes(t))&&(!q||r.n.toLowerCase().includes(q)||r.ings.some(i=>ING[i[0]].n.toLowerCase().includes(q))));
+return`<h1>Receitas</h1><p class="mute">Todas sem glúten e sem lactose. ${REC.length} receitas com ficha completa.</p>
+<input type="search" data-in="q" value="${esc(F.q)}" placeholder="Buscar por nome ou ingrediente" aria-label="Buscar receitas">
+<div class="subs" style="padding-top:10px"><button data-a="ftipo" data-v="" aria-pressed="${!F.tipo}">Todas</button>${Object.entries(TIPOS).map(([k,l])=>`<button data-a="ftipo" data-v="${k}" aria-pressed="${F.tipo===k}">${l}</button>`).join('')}<button data-a="ftipo" data-v="fav" aria-pressed="${F.tipo==='fav'}">Favoritas</button></div>
+<div class="subs" style="padding-top:0">${Object.entries(TAGS).filter(([k])=>!['sg','sl'].includes(k)).map(([k,l])=>`<button data-a="ftag" data-v="${k}" aria-pressed="${F.tags.includes(k)}">${l}</button>`).join('')}</div>
+<div class="grid">${L.map(recTile).join('')||'<div class="empty">Nenhuma receita com esses filtros.</div>'}</div>`}
+function recSheet(id){const r=RID[id];const fav=S.favs.includes(id);
+openSheet(`<div class="row" style="align-items:flex-start">${plate(r.cores,110)}<div style="flex:1 1 260px"><h2>${esc(r.n)}</h2><div class="meta"><span>${r.min} min</span><span>Rende ${r.rend} ${r.rend>1?'porções':'porção'}</span><span>${r.tipos.map(t=>TIPOS[t]).join(' · ')}</span></div><p>${r.tags.map(t=>`<span class="chip ${['sg','sl'].includes(t)?'c1':''}">${TAGS[t]}</span>`).join(' ')}</p></div></div>
+<h3>Ingredientes</h3><table><thead><tr><th>Ingrediente, medida e para que é bom</th><th class="num">Quantidade</th></tr></thead><tbody>${r.ings.map(([k,q,m])=>`<tr><td><b>${esc(ING[k].n)}</b> <small class="mute">· ${esc(m)}</small>${ING[k].r?' <span class="chip c2">ver rótulo</span>':''}${ING[k].b?`<br><small style="color:var(--ok)">✓ ${esc(ING[k].b)}</small>`:''}</td><td class="num">${ING[k].u==='pitada'?'a gosto':fmtQ(q,ING[k].u)}</td></tr>`).join('')}</tbody></table>
+<h3 style="margin-top:16px">Modo de preparo</h3><ol>${r.passos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
+<h3>Informação nutricional estimada (por porção)</h3><div class="scroll"><table><tr><th class="num">Energia</th><th class="num">Proteínas</th><th class="num">Carboidratos</th><th class="num">Gorduras</th><th class="num">Fibras</th></tr><tr><td class="num">${r.nut[0]} kcal</td><td class="num">${r.nut[1]} g</td><td class="num">${r.nut[2]} g</td><td class="num">${r.nut[3]} g</td><td class="num">${r.nut[4]} g</td></tr></table></div>
+<p class="mute" style="font-size:13px">Estimativa aproximada a partir de valores médios de tabelas de composição (TACO/NEPA-Unicamp, USDA). Não é prescrição: quantidades individuais devem ser ajustadas por nutricionista.</p>
+<h3>Por que esta escolha</h3><p>${esc(r.why)}</p>${r.fod?`<div class="note g">${esc(r.fod)}</div>`:''}
+<h3 style="margin-top:14px">Substituições</h3><p>${esc(r.subs)}</p>${r.prep?`<h3>Meal prep</h3><p>${esc(r.prep)}</p>`:''}
+<div class="row" style="margin-top:16px"><button class="btn ${fav?'alt':''}" data-a="fav" data-v="${id}">${fav?'♥ Remover dos favoritos':'♡ Favoritar'}</button>
+<select id="addDia" aria-label="Dia">${DIAS.map((d,i)=>`<option value="${i}" ${i===dIdx(new Date())?'selected':''}>${d}</option>`).join('')}</select>
+<select id="addSlot" aria-label="Refeição">${SLOTS.map(([k,l])=>`<option value="${k}" ${SLOTPOOL[k].some(t=>r.tipos.includes(t))?'':''}>${l}</option>`).join('')}</select>
+<button class="btn t" data-a="addplan" data-v="${id}">Adicionar ao plano</button></div>`);
+const sl=sheetc.querySelector('#addSlot');const first=SLOTS.find(([k])=>SLOTPOOL[k].some(t=>r.tipos.includes(t)));if(first)sl.value=first[0]}
+
+function vAlimentos(){const q=F.q.toLowerCase();const L=FOODS.filter(f=>(!F.cat||f.cat===F.cat)&&(!F.cls||String(f.cls)===F.cls)&&(!q||f.n.toLowerCase().includes(q)));
+return`<h1>O que posso comer?</h1><p class="mute">Catálogo organizado por categoria, com glúten, lactose e FODMAP. Os FODMAPs não são proibidos: o que importa é porção, fase e tolerância.</p>
+<input type="search" data-in="q" value="${esc(F.q)}" placeholder="Buscar alimento" aria-label="Buscar alimento">
+<div class="subs" style="padding-top:10px"><button data-a="fcat" data-v="" aria-pressed="${!F.cat}">Todas</button>${CATS.map(c=>`<button data-a="fcat" data-v="${c}" aria-pressed="${F.cat===c}">${c}</button>`).join('')}</div>
+<div class="subs" style="padding-top:0"><button data-a="fcls" data-v="" aria-pressed="${!F.cls}">Todas as classes</button>${Object.entries(CLS).map(([k,l])=>`<button data-a="fcls" data-v="${k}" aria-pressed="${F.cls===k}">${l}</button>`).join('')}</div>
+<div class="grid">${L.map(f=>`<button class="tile" data-a="food" data-v="${f.i}">${foodIll(f.k,f.c)}<b>${esc(f.n)}</b><span class="meta">${esc(f.cat)}</span><span><span class="chip c${f.cls}">${CLS[f.cls]}</span></span><span class="meta"><span>Glúten: ${GL[f.gl]}</span><span>Lactose: ${LA[f.la]}</span><span>FODMAP: ${FM[f.fm]}</span></span></button>`).join('')||'<div class="empty">Nenhum alimento encontrado.</div>'}</div>
+<p class="mute" style="font-size:13px;margin-top:14px">Os desenhos são ilustrativos. Valores nutricionais aproximados por 100 g, de médias de tabelas de composição (TACO/NEPA-Unicamp, USDA). Porções FODMAP aproximadas: confira os valores atuais no app da Monash University.</p>`}
+const GL={sem:'não contém',contem:'contém',risco:'risco de contaminação'},LA={sem:'não contém',contem:'contém',baixo:'muito baixa'},FM={baixo:'baixo',depende:'depende da porção',alto:'alto',na:'sem dado confiável'};
+function foodSheet(i){const f=FOODS[i];openSheet(`<div class="row" style="align-items:flex-start"><div style="width:120px">${foodIll(f.k,f.c)}</div><div style="flex:1 1 260px"><h2>${esc(f.n)}</h2><p class="mute">${esc(f.cat)}</p><span class="chip c${f.cls}">${CLS[f.cls]}</span></div></div>
+<table style="margin-top:12px"><tbody>
+<tr><td>Glúten</td><td>${GL[f.gl]}</td></tr><tr><td>Lactose</td><td>${LA[f.la]}</td></tr><tr><td>FODMAP</td><td>${FM[f.fm]}</td></tr>
+<tr><td>Porção sugerida</td><td>${esc(f.por)}</td></tr><tr><td>Composição (100 g)</td><td>${esc(f.nut)}</td></tr><tr><td>Benefícios</td><td>${esc(f.ben)}</td></tr>
+<tr><td>Cuidados</td><td>${esc(f.cui)}</td></tr><tr><td>Substituições</td><td>${esc(f.sub)}</td></tr></tbody></table>
+<h3 style="margin-top:14px">Referências</h3>${f.refs.map(refLine).join('')}`)}
+const refLine=id=>{const r=RF[id];return r?`<p style="font-size:14px"><span class="ev ${r.ev}">${evL[r.ev]}</span> ${esc(r.a.split(',')[0])}${r.a.includes(',')?' et al.':''} (${r.y}). <i>${esc(r.ti)}</i>. ${r.u?`<a href="${esc(r.u)}" target="_blank" rel="noopener">Abrir</a>`:''}</p>`:''};
+const evL={forte:'Evidência forte / diretriz',moderada:'Evidência moderada',preliminar:'Preliminar',norma:'Norma / guia oficial'};
+
+const TERMS={
+gluten:['trigo','farinha de trigo','centeio','cevada','malte','extrato de malte','xarope de malte','semolina','sêmola','triticale','espelta','kamut','seitan','farinha integral','farelo de trigo','germe de trigo','amido de trigo','proteína hidrolisada de trigo','cuscuz marroquino','bulgur'],
+aveia:['aveia','avena'],
+lactose:['lactose','leite','leite em pó','soro de leite','lactossoro','soro de leite em pó','creme de leite','manteiga','queijo','iogurte','requeijão','composto lácteo','sólidos de leite','gordura láctea','leitelho','doce de leite'],
+proteina:['caseína','caseinato','caseinato de sódio','proteína do leite','proteínas do leite','whey','lactoalbumina','lactoglobulina','soro de leite','leite'],
+acucar:['açúcar','açúcar invertido','açúcar mascavo','açúcar demerara','xarope de glicose','xarope de milho','xarope de frutose','glicose','dextrose','frutose','maltodextrina','mel','melado','xarope de agave','açúcar de coco','sacarose','maltose','xarope de arroz'],
+fodmap:['inulina','frutooligossacarídeo','fos','raiz de chicória','sorbitol','manitol','xilitol','maltitol','isomalte','lactitol','alho','cebola','xarope de agave','mel','frutose','polidextrose']};
+function analisar(txt){const t=' '+txt.toLowerCase().replace(/\s+/g,' ')+' ';const findIn=(tx,arr)=>[...new Set(arr.filter(w=>new RegExp('(^|[^a-zà-ú])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-zà-ú]|$)').test(tx)))];const find=arr=>[...new Set(arr.filter(w=>new RegExp('(^|[^a-zà-ú])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-zà-ú]|$)').test(t)))];
+const semLeite=/(sem|zero|isento de|não contém|nao contem) (lactose)/.test(t);
+const t2=t.replace(/não contém glúten|nao contem gluten/g,' ');const tI=t2.replace(/pode conter[^.]*\./g,' ');const res={gl:findIn(tI,TERMS.gluten),av:find(TERMS.aveia),la:find(TERMS.lactose),pr:find(TERMS.proteina),ac:find(TERMS.acucar),fm:find(TERMS.fodmap),
+ naoCont:/não contém glúten|nao contem gluten/.test(t),cont:/contém glúten|contem gluten/.test(t2),pode:t.match(/pode conter[^.]*\./g)||[],zeroLac:semLeite,contLac:/contém lactose|contem lactose/.test(t)};
+// "sem lactose" ainda pode ter proteína do leite
+if(semLeite)res.la=[];return res}
+function vRotulos(){const L=(S.produtos||[]).filter(p=>!F.q||(p.n+' '+p.m).toLowerCase().includes(F.q.toLowerCase()));
+return`<h1>Leitura de rótulos</h1><p class="mute">Cole a lista de ingredientes e as advertências do rótulo. O app procura fontes de glúten, lactose, proteína do leite, açúcares adicionados e FODMAPs, seguindo as regras brasileiras.</p>
+<div class="g2"><form class="card" data-f="rotulo"><label for="pn">Produto</label><input id="pn" name="n" placeholder="Ex.: Biscoito de polvilho"><label for="pm">Marca</label><input id="pm" name="m" placeholder="Marca">
+<label for="pt">Ingredientes e advertências (copie do rótulo)</label><textarea id="pt" name="t" placeholder="INGREDIENTES: polvilho azedo, ovo, óleo vegetal, sal. ALÉRGICOS: CONTÉM OVO. PODE CONTER TRIGO. NÃO CONTÉM GLÚTEN."></textarea>
+<div class="row" style="margin-top:10px"><button class="btn">Analisar</button></div></form>
+<div class="card" id="rotRes"><h3>Como ler (regras brasileiras)</h3>
+<p><b>Glúten:</b> todo alimento embalado deve dizer "CONTÉM GLÚTEN" ou "NÃO CONTÉM GLÚTEN" (Lei 10.674/2003). Leia também a lista de ingredientes e as advertências de alergênicos.</p>
+<p><b>Alergênicos:</b> "ALÉRGICOS: CONTÉM DERIVADOS DE TRIGO / LEITE" e "PODE CONTER…" indicam presença ou risco de contaminação cruzada (RDC 727/2022). Um "pode conter trigo" é um alerta relevante mesmo que o produto não liste trigo nos ingredientes.</p>
+<p><b>Lactose:</b> "CONTÉM LACTOSE" é obrigatório quando há lactose acima do limite da norma. "Zero lactose" não significa sem proteína do leite: não serve para quem tem alergia à proteína do leite.</p>
+<p>${refLine('lei10674')}${refLine('rdc727')}</p></div></div>
+<h2 style="margin-top:22px">Produtos que já verifiquei</h2><input type="search" data-in="q" value="${esc(F.q)}" placeholder="Pesquisar por nome ou marca" aria-label="Pesquisar produtos verificados">
+<div class="grid" style="margin-top:12px">${L.map(p=>`<div class="card"><b>${esc(p.n||'Sem nome')}</b> <span class="mute">${esc(p.m)}</span><p><span class="chip c${p.v}">${['','Compatível pelo rótulo','Atenção: verifique','Não compatível'][p.v]}</span></p><p class="mute" style="font-size:13px">${esc(p.resumo)}</p><button class="btn s alt" data-a="delprod" data-v="${p.id}">Remover</button></div>`).join('')||'<div class="empty">Nenhum produto salvo. Analise um rótulo para guardar aqui.</div>'}</div>
+<p class="mute" style="font-size:13px;margin-top:12px">A análise é uma triagem por palavras-chave: rótulos mudam e a fábrica pode alterar a receita ("NOVA FÓRMULA"). Confira sempre a embalagem que está na sua mão.</p>`}
+function rotuloResult(n,m,t){const r=analisar(t);const out=[];let v=1;const P=S.perfil.cond;
+const glOn=P.gluten!=='nao'||P.celiaca!=='nao'||P.sncg!=='nao';
+if(r.cont||r.gl.length){if(glOn)v=3;out.push(`<p class="note"><b>Glúten:</b> ${r.cont?'o rótulo declara CONTÉM GLÚTEN. ':''}${r.gl.length?'Ingredientes com glúten: '+r.gl.map(esc).join(', ')+'.':''}</p>`)}
+else if(r.naoCont)out.push(`<p class="note g"><b>Glúten:</b> declara NÃO CONTÉM GLÚTEN e nenhuma fonte de glúten foi encontrada na lista.</p>`);
+else{v=Math.max(v,2);out.push(`<p class="note"><b>Glúten:</b> não encontrei a frase obrigatória "contém/não contém glúten" no texto colado. Confira na embalagem.</p>`)}
+if(r.av.length)v=Math.max(v,2),out.push(`<p class="note"><b>Aveia:</b> só é adequada se for certificada sem glúten.</p>`);
+if(r.pode.length){if(r.pode.some(p=>/trigo|centeio|cevada|aveia|glúten/.test(p))&&glOn)v=Math.max(v,2);out.push(`<p class="note"><b>Contaminação cruzada:</b> ${r.pode.map(esc).join(' ')}</p>`)}
+if(r.contLac||r.la.length){if(P.lactose!=='nao')v=Math.max(v,r.contLac?3:2);out.push(`<p class="note"><b>Lactose:</b> ${r.contLac?'declara CONTÉM LACTOSE. ':''}${r.la.length?'Ingredientes lácteos: '+r.la.map(esc).join(', ')+'.':''}</p>`)}
+else if(r.zeroLac)out.push(`<p class="note g"><b>Lactose:</b> alegação de zero/sem lactose.</p>`);
+if(r.pr.length){if(P.aplv!=='nao')v=3;out.push(`<p class="note"><b>Proteína do leite:</b> ${r.pr.map(esc).join(', ')}. ${r.zeroLac?'Mesmo sendo zero lactose, ':''}não é adequado para alergia à proteína do leite.</p>`)}
+if(r.ac.length)out.push(`<p class="note"><b>Açúcares adicionados:</b> ${r.ac.map(esc).join(', ')}. Ingredientes vêm em ordem decrescente de quantidade: quanto mais no início, mais açúcar.</p>`);
+if(r.fm.length&&P.sii!=='nao')out.push(`<p class="note"><b>Possíveis FODMAPs:</b> ${r.fm.map(esc).join(', ')}. Relevante sobretudo na fase de restrição ou se já identificou esses gatilhos.</p>`);
+if(!out.length)out.push('<p>Nada encontrado. Confira se colou a lista completa.</p>');
+const resumo=[r.cont||r.gl.length?'tem glúten':r.naoCont?'não contém glúten':'sem declaração de glúten',r.contLac||r.la.length?'tem lactose':'sem lactose detectada',r.pr.length?'proteína do leite':'',r.ac.length?'açúcar adicionado':''].filter(Boolean).join(' · ');
+return{v,html:`<h3>${esc(n||'Resultado')}</h3><p><span class="chip c${v}">${['','Compatível pelo rótulo','Atenção: verifique','Não compatível com seu perfil'][v]}</span></p>${out.join('')}`,resumo}}
+
+function vIntestino(){return`<h1>Saúde intestinal e FODMAPs</h1>
+<div class="note" style="margin-bottom:14px"><b>Este módulo não inicia uma dieta.</b> A estratégia low FODMAP é para quem tem diagnóstico de SII feito por médico, deve ser conduzida por nutricionista e é temporária. Restrição prolongada pode reduzir a variedade da dieta e a diversidade da microbiota.</div>
+<div class="g2"><div class="card"><h2>O que são FODMAPs</h2><p>Carboidratos de cadeia curta que o intestino delgado absorve mal: <b>F</b>ermentáveis, <b>O</b>ligossacarídeos (frutanos e GOS), <b>D</b>issacarídeos (lactose), <b>M</b>onossacarídeos (frutose em excesso) <b>A</b>nd <b>P</b>olióis (sorbitol, manitol).</p>
+<p>Eles atraem água para o intestino e são fermentados pelas bactérias do cólon, produzindo gás. Em quem tem intestino mais sensível (como na SII), isso pode causar dor, inchaço, gases e alteração do hábito intestinal. Em quem não tem SII, esses mesmos alimentos são saudáveis e alimentam a microbiota.</p>
+<p><b>A quantidade importa:</b> muitos alimentos são baixos em FODMAP numa porção pequena e altos numa porção grande. O efeito também se soma ao longo da refeição.</p></div>
+<div class="card"><h2>Onde estão</h2><table class="stack"><thead><tr><th>Grupo</th><th>Exemplos ricos</th><th>Alternativas baixas</th></tr></thead><tbody>
+<tr><td>Frutanos</td><td>trigo, centeio, cebola, alho</td><td>arroz, milho, cebolinha verde</td></tr>
+<tr><td>GOS</td><td>feijão, lentilha, grão-de-bico, caju</td><td>tofu firme, lentilha em conserva lavada (pouca)</td></tr>
+<tr><td>Lactose</td><td>leite, iogurte comum</td><td>versões sem lactose, queijos curados</td></tr>
+<tr><td>Frutose em excesso</td><td>maçã, manga, mel</td><td>laranja, morango, kiwi, mamão</td></tr>
+<tr><td>Polióis</td><td>maçã, pera, couve-flor, cogumelo, adoçantes "-itol"</td><td>abobrinha, cenoura, tomate</td></tr></tbody></table></div></div>
+<h2 style="margin-top:20px">As três fases</h2><div class="grid">
+<div class="card"><span class="chip">Fase 1 · 2 a 6 semanas</span><h3 style="margin-top:8px">Restrição temporária e supervisionada</h3><p>Troca de alimentos ricos em FODMAP por alternativas do mesmo grupo. Se não houver melhora adequada, a estratégia é interrompida.</p></div>
+<div class="card"><span class="chip">Fase 2 · algumas semanas</span><h3 style="margin-top:8px">Reintrodução estruturada</h3><p>Um grupo de FODMAP de cada vez, em quantidades crescentes ao longo de dias, registrando sintomas, para descobrir gatilhos e limites pessoais.</p></div>
+<div class="card"><span class="chip">Fase 3 · longo prazo</span><h3 style="margin-top:8px">Personalização</h3><p>Volta da maior variedade possível, limitando só o que realmente incomoda, e na quantidade que incomoda. Tolerâncias podem mudar: vale retestar em alguns meses.</p></div></div>
+<div class="g2" style="margin-top:16px"><div class="card"><h2>Além da comida</h2><p>Sono, estresse, rotina e horários também influenciam os sintomas. O diário deste app registra esses fatores para que você e o profissional vejam o quadro completo.</p><p>As diretrizes também indicam fibra <b>solúvel</b> (aveia, psyllium, chia) em vez de insolúvel (farelo de trigo) e, conforme o caso, psicoterapia dirigida ao intestino.</p><a class="btn" href="#acompanhamento-diario" style="text-decoration:none;display:inline-flex;align-items:center">Abrir o diário</a></div>
+<div class="card"><h2>Quando procurar avaliação médica</h2><p>Estes sinais não combinam com SII sem investigação:</p><ul><li>Sangue nas fezes ou fezes pretas</li><li>Perda de peso sem querer</li><li>Anemia, febre ou suor noturno</li><li>Sintomas que acordam você à noite</li><li>Início ou mudança dos sintomas após os 50 anos</li><li>Diarreia persistente</li><li>Familiar com câncer colorretal, doença inflamatória intestinal ou doença celíaca</li></ul>
+<p class="note"><b>Emergência:</b> inchaço de lábios ou língua, falta de ar ou urticária generalizada após comer podem ser alergia grave. Procure atendimento imediato (SAMU 192).</p></div></div>
+<h3 style="margin-top:18px">Fontes</h3>${['acg-ibs','bsg-ibs','monash','whelan','sultan','halmos'].map(refLine).join('')}`}
+
+function vAcucar(){const rs=REC.filter(r=>r.tipos.includes('sobremesa')||r.tipos.includes('lanche'));
+return`<h1>Redução de açúcar</h1><p class="mute">Gradual e sem culpa. Fruta inteira não é o problema.</p>
+<div class="g2"><div class="card"><h2>Do que estamos falando</h2><table class="stack"><tbody>
+<tr><td><b>Açúcares adicionados</b></td><td>Colocados pela indústria ou por você: açúcar, xaropes, mel adicionado a receitas.</td></tr>
+<tr><td><b>Açúcares livres</b> (OMS)</td><td>Os adicionados + os naturalmente presentes em mel, xaropes e sucos de fruta.</td></tr>
+<tr><td><b>Açúcar das frutas inteiras</b></td><td>Vem com fibra, água e nutrientes. A OMS não inclui na meta de redução.</td></tr>
+<tr><td><b>Adoçantes</b></td><td>Não têm açúcar, mas mantêm o paladar acostumado ao muito doce. Os polióis (sorbitol, xilitol, maltitol) podem piorar a SII.</td></tr>
+<tr><td><b>Ultraprocessados</b></td><td>Biscoitos, refrigerantes, cereais matinais: principais fontes escondidas.</td></tr></tbody></table>
+<p class="note g" style="margin-top:10px">A OMS recomenda menos de 10% das calorias em açúcares livres, e idealmente menos de 5% (≈25 g, cerca de 6 colheres de chá por dia). Uma lata de refrigerante pode ter até 40 g.</p>${refLine('who-sugar')}</div>
+<div class="card"><h2>Comparar produtos</h2><p class="mute">Use a tabela nutricional: açúcares adicionados por 100 g ou 100 ml.</p>
+<form data-f="cmp"><div class="row"><div style="flex:1 1 140px"><label>Produto A</label><input name="na" placeholder="Nome"><input name="a" type="number" step="0.1" min="0" placeholder="g por 100" style="margin-top:6px"></div><div style="flex:1 1 140px"><label>Produto B</label><input name="nb" placeholder="Nome"><input name="b" type="number" step="0.1" min="0" placeholder="g por 100" style="margin-top:6px"></div></div>
+<label class="chk" style="margin-top:10px"><input type="checkbox" name="liq"> É bebida (valores por 100 ml)</label><button class="btn" style="margin-top:10px">Comparar</button></form><div id="cmpRes" style="margin-top:12px"></div></div></div>
+<div class="g2" style="margin-top:16px"><div class="card"><h2>Estratégias práticas</h2><ol><li>Reduza o açúcar do café pela metade por 2 semanas, depois pela metade de novo: o paladar se adapta.</li><li>Troque refrigerante e suco por água com rodelas de laranja, limão ou gengibre; chá gelado sem açúcar.</li><li>Fruta inteira como sobremesa, em vez de suco.</li><li>Leia os 3 primeiros ingredientes: se houver açúcar ou xarope, é um produto doce.</li><li>Tenha lanches prontos (fruta, castanhas, ovo cozido) para não depender da cantina.</li><li>Canela, cacau 100% e baunilha dão sensação de doce sem açúcar.</li></ol></div>
+<div class="card"><h2>Nomes do açúcar no rótulo</h2><p>${TERMS.acucar.map(t=>`<span class="chip" style="margin:2px">${t}</span>`).join(' ')}</p><p class="mute" style="font-size:14px">No Brasil, a lupa frontal "ALTO EM AÇÚCAR ADICIONADO" aparece a partir de 15 g/100 g (sólidos) ou 7,5 g/100 ml (líquidos).</p>${refLine('rdc429')}</div></div>
+<h2 style="margin-top:20px">Doces e lanches sem açúcar adicionado</h2><div class="grid">${rs.filter(r=>r.tags.includes('semacucar')).map(recTile).join('')}</div>`}
+
+function vBiblio(){const L=REFS.filter(r=>(!F.tema||r.t===F.tema)&&(!F.ev||r.ev===F.ev));const temas=[...new Set(REFS.map(r=>r.t))];
+return`<h1>Biblioteca científica</h1><p class="mute">Todas as orientações do app saem destas fontes. Cada uma traz nível de evidência, resumo e limitações. Nenhuma referência foi inventada; as que não puderam ser verificadas estão sinalizadas.</p>
+<div class="subs"><button data-a="ftema" data-v="" aria-pressed="${!F.tema}">Todos os temas</button>${temas.map(t=>`<button data-a="ftema" data-v="${t}" aria-pressed="${F.tema===t}">${t}</button>`).join('')}</div>
+<div class="subs" style="padding-top:0"><button data-a="fev" data-v="" aria-pressed="${!F.ev}">Toda evidência</button>${Object.entries(evL).map(([k,l])=>`<button data-a="fev" data-v="${k}" aria-pressed="${F.ev===k}">${l}</button>`).join('')}</div>
+<div class="g2">${L.map(r=>`<article class="card" id="ref-${r.id}"><p><span class="ev ${r.ev}">${evL[r.ev]}</span> <span class="chip">${esc(r.t)}</span></p><h3>${esc(r.ti)}</h3><p class="mute" style="font-size:14px">${esc(r.a)} · ${esc(r.f)} · ${r.y}</p><p>${esc(r.r)}</p><p style="font-size:14px"><b>Limitações:</b> ${esc(r.l)}</p>${r.u?`<a href="${esc(r.u)}" target="_blank" rel="noopener">Abrir publicação original</a>`:'<span class="mute" style="font-size:14px">Consulte o texto oficial no portal do órgão.</span>'}</article>`).join('')}</div>`}
+
+/* ================= O QUE COMER (guia rápido) ================= */
+const foodChip=f=>`<button class="chip c${f.cls}" data-a="food" data-v="${f.i}" style="border:0;cursor:pointer;margin:3px 2px;font-size:14px;padding:6px 12px">${esc(f.n)}</button>`;
+function quickEat(){const grp=['Proteínas','Carboidratos e cereais','Frutas','Vegetais e legumes'];
+return`<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">O que comer hoje</h2><a href="#alimentacao-guia">Guia completo</a></div>
+<p class="mute" style="font-size:14px">Verde: pode comer à vontade. Toque para ver por que faz bem.</p>
+<div class="g2">${grp.map(c=>`<div><small class="mute"><b>${c}</b></small><div>${FOODS.filter(f=>f.cat===c&&f.cls===1).slice(0,6).map(foodChip).join('')}</div></div>`).join('')}</div>
+<p style="margin-top:12px"><a href="#alimentacao-fora">Vai comer fora? Veja o que pedir</a> · <a href="#alimentacao-receitas" data-a="ftag0" data-v="frango">Pratos com frango e arroz</a></p></div>`}
+function vGuia(){return`<h1>O que comer</h1><p class="mute">Bateu a dúvida? Olhe a cor. <span class="chip c1">Verde</span> pode comer. <span class="chip c2">Amarelo</span> depende da quantidade ou de como você tolera. <span class="chip c3">Vermelho</span> evitar pela sua restrição. Toque em qualquer alimento para ver para que ele é bom.</p>
+<div class="g2" style="margin-bottom:16px"><div class="card"><h2>Monte o prato assim</h2><div class="row" style="align-items:center;flex-wrap:nowrap;gap:16px">
+<svg viewBox="0 0 120 120" width="130" height="130" aria-hidden="true" style="flex:none"><circle cx="60" cy="60" r="56" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><path d="M60 60L60 14A46 46 0 0 1 60 106Z" fill="#7c9a3d"/><path d="M60 60L60 106A46 46 0 0 1 14 60Z" fill="#f4efe4" stroke="var(--line)"/><path d="M60 60L14 60A46 46 0 0 1 60 14Z" fill="#d9a07a"/></svg>
+<div style="font-size:15px"><p><b style="color:#5f7a2d">Metade</b>: legumes e verduras (cenoura, abobrinha, tomate, alface, brócolis).</p><p><b>Um quarto</b>: arroz, batata, mandioca ou milho.</p><p><b style="color:#a8673f">Um quarto</b>: frango, ovo, peixe, carne ou tofu.</p><p class="mute">+ um fio de azeite. Fruta de sobremesa.</p></div></div>
+<p class="mute" style="font-size:13px">Modelo prático de distribuição, não uma meta de calorias. As quantidades certas para você são definidas com nutricionista.</p></div>
+<div class="card"><h2>Ideias rápidas</h2>${[['cafe','Café da manhã'],['almoco','Almoço e jantar'],['lanche','Lanches'],['sobremesa','Doce sem açúcar']].map(([t,l])=>`<p style="margin:.2em 0 .1em"><small class="mute"><b>${l}</b></small></p><div>${REC.filter(r=>r.tipos.includes(t)&&okRec(r)).slice(0,t==='almoco'?6:4).map(r=>`<button class="chip" data-a="rec" data-v="${r.id}" style="border:0;cursor:pointer;margin:3px 2px;font-size:14px;padding:6px 12px">${esc(r.n)}</button>`).join('')}</div>`).join('')}</div></div>
+<div class="g2">${CATS.map(c=>{const L=FOODS.filter(f=>f.cat===c);return`<div class="card"><h3>${c}</h3>${[1,2,3].map(k=>{const it=L.filter(f=>f.cls===k);return it.length?`<p style="margin:.5em 0 .1em"><small class="mute"><b>${['','Pode comer','Com moderação','Evitar'][k]}</b></small></p><div>${it.map(foodChip).join('')}</div>`:''}).join('')}</div>`}).join('')}</div>
+<p class="mute" style="font-size:13px;margin-top:12px">"Com moderação" quase sempre tem a ver com FODMAP (só importa se você tem SII) ou com a tolerância à lactose. Não é proibido: veja a porção no detalhe de cada alimento.</p>`}
+
+/* ================= COMER FORA ================= */
+const OUT=[
+{n:'Prato feito, self-service e "por quilo"',ok:['Arroz e feijão (porção moderada se tiver SII)','Frango, carne ou peixe grelhados ou assados','Ovo cozido ou frito','Saladas cruas e legumes cozidos','Mandioca, batata e polenta cozidas'],ev:['À milanesa e à parmegiana (farinha de trigo e queijo)','Molho branco, estrogonofe e cremes (farinha e leite)','Massas, lasanha, tortas, quiches e empadões','Farofa pronta (pode ter trigo) e gratinados'],d:'Sirva-se antes de pegar empanados e confira se o pegador não passou de um prato a outro.'},
+{n:'Churrascaria e espetinho',ok:['Carnes e frango grelhados com sal grosso','Arroz, mandioca cozida e salada','Abacaxi grelhado'],ev:['Pão de alho (trigo e manteiga)','Linguiça e carnes temperadas com molho pronto (pergunte)','Pão de queijo: sem glúten, mas tem queijo (lactose)','Maionese da casa e farofas prontas'],d:'Peça a carne de um corte inteiro, sem marinada.'},
+{n:'Japonês',ok:['Sashimi','Sushi e temaki de peixe sem cream cheese','Gohan (arroz)','Peixe grelhado sem molho'],ev:['Shoyu comum (leva trigo): peça shoyu sem glúten ou leve o seu','Tempurá, hot roll e empanados','Kani (pode ter trigo) e molho tarê','Cream cheese (lactose)'],d:'O shoyu é o principal problema: muitas casas já têm a versão sem glúten se você pedir.'},
+{n:'Árabe',ok:['Kafta e frango grelhados','Arroz com lentilha (mjadra), em porção pequena se tiver SII','Salada de folhas com limão e azeite'],ev:['Quibe, esfiha e pão sírio (trigo)','Tabule (feito com trigo para quibe)','Coalhada (lactose)','Homus: sem glúten, mas tem grão-de-bico e alho (alto em FODMAP)'],d:''},
+{n:'Lanchonete, padaria e café',ok:['Tapioca com ovo, frango ou queijo sem lactose','Omelete','Salada de frutas','Açaí puro, sem granola'],ev:['Pão francês, salgados fritos e misto-quente','Granola (costuma ter aveia comum)','Pão de queijo (lactose, e a chapa pode ter trigo)','Bolos e tortas'],d:'Na tapioca, peça para usar uma frigideira limpa se a casa também faz crepe de trigo.'},
+{n:'Hambúrguer e fast food',ok:['Hambúrguer no prato, sem pão, com salada','Frango grelhado','Batata frita só se a fritadeira for exclusiva'],ev:['Pão comum','Empanados e nuggets','Cheddar e molhos cremosos','Batata frita na mesma fritadeira dos empanados'],d:''},
+{n:'Chinês',ok:['Arroz branco','Legumes no vapor sem molho','Carnes grelhadas sem molho'],ev:['Yakissoba (macarrão de trigo)','Quase todos os molhos: levam shoyu comum','Rolinho primavera e empanados'],d:'É das cozinhas mais difíceis para quem evita glúten: quase tudo vai ao molho de shoyu.'}];
+const REDES=[
+{n:'Outback',t:'Rede nacional',o:'No café da manhã, os ovos mexidos e as omeletes não têm glúten: segundo o cardápio, só os pães têm. No almoço e jantar, prefira carnes e peixes grelhados sem molho.',a:'A rede informa que não tem cozinha separada sem alergênicos. Burgers no pão brioche, Bloomin\' Onion e molhos cremosos contêm glúten e/ou lactose.',u:'https://cdn.outback.com.br/wp-data/wp-content/uploads/2026/02/Outback_cafedamanha.pdf'},
+{n:'Coco Bambu',t:'Rede nacional',o:'Lançou em São Paulo pratos vegetarianos sem lactose no preparo, como tofu ao curry e risoto de palmito.',a:'Confirme o glúten com o garçom. A polenta vem com cogumelos (altos em FODMAP).',u:'https://www.guiadasemana.com.br/restaurantes/noticia/coco-bambu-cardapio-vegetariano-inedito'}];
+const SP=[
+{n:'Pode Comer',b:'Lapa, Santana e Mooca, com delivery',o:'Sopas, canja, salgados e pratos sem glúten e sem lactose.',a:'Alguns itens usam leite zero lactose (tem proteína do leite).',u:'https://99app.com/99food/sao-paulo/pode-comer-sem-gluten-e-sem-lactose-lapa/5764608108694081287/'},
+{n:'Grão Fino',b:'Itaim Bibi · R. Pedroso Alvarenga, 672',o:'Padaria e restaurante sem nada de glúten e sem lácteos no cardápio.',a:'',u:'https://www.cnnbrasil.com.br/viagemegastronomia/gastronomia/grao-fino-comida-saudavel-e-caseira-no-itaim-em-sp/'},
+{n:'Pandan',b:'Pinheiros · R. Ferreira de Araújo, 369',o:'Restaurante 100% sem glúten, sem risco de contaminação cruzada.',a:'Confirme a lactose prato a prato.',u:'https://baressp.com.br/restaurantes/brasileiros/pandan-cozinha-sem-gluten'},
+{n:'Avidità Trattoria Senza Glutine',b:'Saúde',o:'Trattoria italiana 100% sem glúten.',a:'Massas italianas costumam levar queijo: peça sem.',u:'https://www.guiadasemana.com.br/restaurantes/noticia/primeira-trattoria-100-por-cento-sem-gluten-do-brasil-inaugura-em-sao-paulo'},
+{n:'Canelle',b:'Vila Nova Conceição',o:'Brunch sem glúten e sem lactose, seguro para celíacos.',a:'',u:'https://www.band.com.br/nacional/brasil/brunch-sem-gluten-em-sp'},
+{n:'Padoca do Bem',b:'Moema e Vila Romana',o:'Pães e doces sem glúten, sem leite e sem refinados.',a:'',u:'https://www.band.com.br/nacional/brasil/brunch-sem-gluten-em-sp'}];
+const FRASE='Olá! Não como glúten (trigo, cevada, centeio) nem lactose. Este prato leva farinha de trigo, pão, shoyu, empanado, leite, creme de leite, manteiga ou queijo? Dá para preparar numa panela ou grelha limpa? Obrigado(a)!';
+function vFora(){return`<h1>Comer fora</h1><p class="mute">O que pedir e o que evitar em cada tipo de restaurante, e lugares com cardápio próprio sem glúten e sem lactose.</p>
+<div class="note g" style="margin-bottom:16px"><b>Frase pronta para o garçom:</b><br>${esc(FRASE)}<br><button class="btn s" style="margin-top:8px" data-a="copyfrase">Copiar frase</button></div>
+<div class="g2">${OUT.map(o=>`<div class="card"><h3>${esc(o.n)}</h3><p style="margin:.3em 0 .2em"><small style="color:var(--ok)"><b>Peça</b></small></p><ul style="margin:0 0 .5em;padding-left:20px">${o.ok.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p style="margin:.3em 0 .2em"><small style="color:var(--bad)"><b>Evite</b></small></p><ul style="margin:0;padding-left:20px">${o.ev.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${o.d?`<p class="mute" style="font-size:14px;margin-top:8px">${esc(o.d)}</p>`:''}</div>`).join('')}</div>
+<h2 style="margin-top:22px">Redes conhecidas</h2><div class="g2">${REDES.map(r=>`<div class="card"><h3>${esc(r.n)} <small class="mute" style="font-weight:500">${esc(r.t)}</small></h3><p><b style="color:var(--ok)">O que pedir:</b> ${esc(r.o)}</p><p><b style="color:var(--bad)">Atenção:</b> ${esc(r.a)}</p><a href="${esc(r.u)}" target="_blank" rel="noopener">Ver fonte</a></div>`).join('')}</div>
+<h2 style="margin-top:22px">Em São Paulo: casas dedicadas</h2><p class="mute">Lugares que divulgam cardápio sem glúten (e, em vários, sem lactose).</p>
+<div class="grid">${SP.map(r=>`<div class="card"><h3>${esc(r.n)}</h3><p class="mute" style="font-size:14px">${esc(r.b)}</p><p>${esc(r.o)}</p>${r.a?`<p style="font-size:14px"><b>Atenção:</b> ${esc(r.a)}</p>`:''}<a href="${esc(r.u)}" target="_blank" rel="noopener">Ver fonte</a></div>`).join('')}</div>
+<div class="note" style="margin-top:16px">Cardápios, receitas e endereços mudam. Confirme no local antes de pedir. Se houver suspeita de doença celíaca, a contaminação cruzada importa: prefira casas 100% sem glúten. Em outras cidades, os apps <a href="https://www.findmeglutenfree.com/" target="_blank" rel="noopener">Find Me Gluten Free</a> e <a href="https://www.atly.com/" target="_blank" rel="noopener">Atly</a> mostram avaliações de quem evita glúten.</div>`}
+
+/* ================= AGENDA ================= */
+function vAgenda(){const s=sub.agenda;return subsBar('agenda')+({semana:vSemana,mes:vMes,prep:vPrep})[s]()}
+function weekStart(){const d=new Date();return addD(d,-dIdx(d))}
+function vSemana(){const ws=weekStart();const opts=k=>REC.filter(r=>SLOTPOOL[k].some(t=>r.tipos.includes(t)));const i=wkDay;const dt=ymd(addD(ws,i));const ev=S.agenda.filter(e=>e.d===dt);
+return`<h1>Minha semana</h1>
+<div class="subs days" role="tablist">${DIAS.map((dn,j)=>{const d=addD(ws,j);return`<button data-a="wkday" data-v="${j}" aria-pressed="${j===i}" class="${ymd(d)===TODAY?'hoje':''}"><small>${dn.slice(0,3)}</small><b>${d.getDate()}</b></button>`}).join('')}</div>
+<div class="card" style="padding:6px 16px">${SLOTS.map(([k,l])=>{const id=S.plano[i][k];const r=RID[id];return`<div class="meal" style="grid-template-columns:52px minmax(0,1fr)"><span>${r?plate(r.cores,52):foodIll('pote',id==='fora'?'#c9b48a':'var(--line)')}</span><div><small class="mute">${esc(S.horarios[k])} · ${l}</small><br>${r?`<button class="lk" data-a="rec" data-v="${id}">${esc(r.n)}</button>`:`<b>${id==='fora'?'Fora de casa':(k==='ceia'?'Sem ceia':'—')}</b>`}
+<select data-in="plan" data-d="${i}" data-k="${k}" aria-label="Trocar ${l}" style="margin-top:6px;min-height:38px;font-size:14px;padding:6px"><option value="__" selected>Trocar refeição…</option><option value="">${k==='ceia'?'Sem ceia':'Deixar vazio'}</option><option value="fora">Vou comer fora</option>${opts(k).filter(r=>r.id!==id).map(r=>`<option value="${r.id}">${esc(r.n)}</option>`).join('')}</select></div></div>`}).join('')}</div>
+${ev.length?`<div class="card" style="margin-top:12px"><h3>Compromissos</h3>${ev.map(e=>`<p><span class="chip c2">${esc(e.h)}</span> ${esc(e.t)}</p>`).join('')}</div>`:''}
+<button class="btn" data-a="gerar" style="width:100%;margin-top:14px">Gerar nova sugestão para a semana</button>
+<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Horários das refeições</summary><div class="grid" style="margin-top:10px;grid-template-columns:1fr 1fr">${SLOTS.map(([k,l])=>`<div><label for="h-${k}">${l}</label><input type="time" id="h-${k}" data-in="hor" data-v="${k}" value="${esc(S.horarios[k])}"></div>`).join('')}</div></details>
+${nutriSemana()}`}
+function nutriSemana(){let t=[0,0,0,0,0],n=0,rep={};S.plano.forEach(d=>Object.values(d).forEach(id=>{const r=RID[id];if(r){r.nut.forEach((v,i)=>t[i]+=v);n++;rep[id]=(rep[id]||0)+1}}));
+const many=Object.entries(rep).filter(([,c])=>c>2);return`<div class="card" style="margin-top:14px"><h3>Resumo estimado da semana</h3><p class="mute" style="font-size:14px">Média por dia (soma das refeições planejadas). Estimativa para orientar a variedade, não meta.</p>
+<div class="scroll"><table><tr><th class="num">Energia</th><th class="num">Proteínas</th><th class="num">Carboidratos</th><th class="num">Gorduras</th><th class="num">Fibras</th></tr><tr>${t.map((v,i)=>`<td class="num">${Math.round(v/7)} ${i?'g':'kcal'}</td>`).join('')}</tr></table></div>
+<p style="font-size:14px">${Math.round(t[4]/7)<25?'A fibra média ficou abaixo de 25 g/dia: acrescente frutas, legumes ou leguminosas conforme sua tolerância.':'Fibra média dentro da faixa de 25–29 g/dia associada a benefícios.'} ${many.length?'Repetições frequentes: '+many.map(([id,c])=>esc(RID[id].n)+' ('+c+'×)').join(', ')+'.':'Boa variedade, sem repetições excessivas.'}</p>${refLine('reynolds')}</div>`}
+function vMes(){const base=calM||new Date();const y=base.getFullYear(),m=base.getMonth();const first=new Date(y,m,1);const st=addD(first,-dIdx(first));const cells=[...Array(42)].map((_,i)=>addD(st,i));
+const col={compromisso:'var(--olive)',fora:'var(--terra)',compras:'var(--warn)',preparo:'var(--sage)'};const ev=S.agenda.filter(e=>e.d===selDay).sort((a,b)=>a.h<b.h?-1:1);
+return`<div class="row" style="justify-content:space-between"><h1>${first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h1><div class="row"><button class="btn s alt" data-a="mes" data-v="-1" aria-label="Mês anterior">‹</button><button class="btn s alt" data-a="mes" data-v="0">Hoje</button><button class="btn s alt" data-a="mes" data-v="1" aria-label="Próximo mês">›</button></div></div>
+<div class="cal" style="margin-bottom:6px">${['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<small style="text-align:center">${d}</small>`).join('')}</div>
+<div class="cal">${cells.map(d=>{const k=ymd(d);const es=S.agenda.filter(e=>e.d===k);return`<button data-a="day" data-v="${k}" class="${d.getMonth()!==m?'o':''} ${k===TODAY?'td':''}" style="${k===selDay?'background:var(--sage2)':''}">${d.getDate()}<span class="dots">${es.map(e=>`<i style="background:${col[e.ty]||'var(--olive)'}"></i>`).join('')}</span></button>`}).join('')}</div>
+<p class="meta" style="margin-top:8px">${Object.entries({compromisso:'Compromisso',fora:'Refeição fora',compras:'Compras',preparo:'Preparo'}).map(([k,l])=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col[k]}"></i> ${l}</span>`).join('')}</p>
+<div class="g2" style="margin-top:12px"><div class="card"><h3>${pd(selDay).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</h3>
+${SLOTS.filter(([k])=>S.plano[dIdx(pd(selDay))][k]).map(([k,l])=>{const id=S.plano[dIdx(pd(selDay))][k];return`<p style="font-size:14px"><b>${esc(S.horarios[k])}</b> ${l}: ${id==='fora'?'fora de casa':esc(RID[id]?.n||'')}</p>`}).join('')}
+${ev.map(e=>`<p><span class="chip" style="background:${col[e.ty]};color:#fff">${esc(e.h||'—')}</span> ${esc(e.t)} <button class="btn s alt" data-a="delev" data-v="${e.id}">Remover</button></p>`).join('')||'<p class="mute">Sem compromissos neste dia.</p>'}</div>
+<form class="card" data-f="ev"><h3>Adicionar</h3><label>Tipo</label><select name="ty"><option value="compromisso">Compromisso</option><option value="fora">Refeição fora de casa</option><option value="compras">Dia de compras</option><option value="preparo">Preparo de alimentos (meal prep)</option></select>
+<label>Título</label><input name="t" required placeholder="Ex.: Almoço com a turma"><div class="row"><div style="flex:1"><label>Data</label><input type="date" name="d" value="${selDay}" required></div><div style="flex:1"><label>Hora</label><input type="time" name="h"></div></div><button class="btn" style="margin-top:12px">Salvar</button></form></div>`}
+function vPrep(){const ids={};S.plano.forEach(d=>Object.values(d).forEach(id=>{if(RID[id])ids[id]=(ids[id]||0)+1}));const L=Object.keys(ids).map(id=>RID[id]);
+const base=L.filter(r=>r.prep);const temArroz=L.some(r=>r.ings.some(i=>i[0]==='arroz')),temFeijao=L.some(r=>r.ings.some(i=>i[0]==='feijao'));
+return`<h1>Meal prep da semana</h1><p class="mute">O que adiantar num dia de preparo (por exemplo, domingo), a partir do seu plano.</p>
+<div class="g2"><div class="card"><h2>Roteiro sugerido (≈2 h)</h2><ol>
+${temFeijao?'<li>Deixe o feijão de molho na véspera; cozinhe na pressão e congele em porções de ½ concha.</li>':''}
+${temArroz?'<li>Cozinhe arroz para 3–4 dias; espalhe para esfriar rápido antes de guardar.</li>':''}
+<li>Lave e seque folhas; guarde em pote com papel-toalha.</li><li>Corte cenoura e abobrinha em palitos ou cubos para a semana.</li><li>Cozinhe ovos (até 1 semana na geladeira, com casca).</li>
+${base.map(r=>`<li><b>${esc(r.n)}</b> (${ids[r.id]}× no plano): ${esc(r.prep)}</li>`).join('')}
+<li>Separe porções de castanhas e frutas para levar à faculdade.</li></ol><button class="btn alt" data-a="addprep">Marcar preparo no próximo domingo</button></div>
+<div class="card"><h2>Armazenamento seguro</h2><table class="stack"><thead><tr><th>Alimento</th><th>Geladeira</th><th>Congelador</th></tr></thead><tbody>
+<tr><td>Arroz, feijão, carnes e pratos cozidos</td><td>3–4 dias</td><td>até 3–4 meses (melhor qualidade)</td></tr>
+<tr><td>Sopas e escondidinhos</td><td>3–4 dias</td><td>2–3 meses</td></tr><tr><td>Ovos cozidos com casca</td><td>até 1 semana</td><td>não recomendado</td></tr>
+<tr><td>Folhas lavadas e secas</td><td>3–5 dias</td><td>não</td></tr><tr><td>Banana madura em rodelas</td><td>—</td><td>até 3 meses</td></tr></tbody></table>
+<p style="font-size:14px">Leve à geladeira em até 2 horas depois de pronto; use potes rasos e fechados e etiquete com a data. Descongele na geladeira, não na pia.</p>${refLine('usda')}</div></div>`}
+
+/* ================= MERCADO ================= */
+function vMercado(){const s=sub.mercado;return subsBar('mercado')+({lista:vLista,despensa:vDespensa})[s]()}
+function shopList(){const m={},uses={};S.plano.forEach(d=>Object.values(d).forEach(id=>{const r=RID[id];if(!r)return;r.ings.forEach(([k,q])=>{const key=k;m[key]=(m[key]||0)+q/r.rend;(uses[k]=uses[k]||new Set).add(r.id)})}));
+return Object.entries(m).map(([k,q])=>({key:k,n:ING[k].n,q,u:ING[k].u,s:ING[k].s,r:ING[k].r,e:ING[k].e,uses:uses[k].size}))}
+function inPantry(n){const w=n.toLowerCase().split(' ')[0];return S.despensa.find(x=>x.n.toLowerCase().includes(w))}
+function vLista(){const L=shopList();const ex=S.compras.extras.map(x=>({key:'x'+x.id,n:x.n,q:0,u:'',s:x.s||'Outros',manual:1,id:x.id}));const all=[...L,...ex];
+const done=all.filter(x=>S.compras.ok[x.key]).length;
+return`<div class="row" style="justify-content:space-between"><h1>Lista de compras</h1><span class="chip">${done} de ${all.length} no carrinho</span></div>
+<p class="mute">Gerada do cardápio da semana: soma ingredientes repetidos e calcula as quantidades. Itens marcados com "ver rótulo" precisam de conferência de glúten/lactose.</p>
+<form class="row card" data-f="extra" style="margin-bottom:14px"><input name="n" placeholder="Adicionar item (ex.: sabão, papel-toalha)" aria-label="Novo item" required style="flex:2 1 200px"><select name="s" style="flex:1 1 140px" aria-label="Setor">${SETORES.map(s=>`<option ${s==='Outros'?'selected':''}>${s}</option>`).join('')}</select><button class="btn">Adicionar</button></form>
+<div class="g2">${SETORES.map(s=>{const it=all.filter(x=>x.s===s);if(!it.length)return'';return`<div class="card"><h3>${s}</h3>${it.map(x=>{const p=!x.manual&&inPantry(x.n);return`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><label class="chk"><input type="checkbox" data-a="ok" data-v="${x.key}" ${S.compras.ok[x.key]?'checked':''}><span style="${S.compras.ok[x.key]?'text-decoration:line-through;opacity:.6':''}"><b>${esc(x.n)}</b>${x.q&&x.u!=='pitada'?` · <span style="white-space:nowrap">${fmtQ(x.q,x.u)}</span>`:''}</span></label>
+<div class="meta" style="margin-left:30px">${x.r?'<span class="chip c2">ver rótulo</span>':''}${x.uses>=3?`<span class="chip c1">usado em ${x.uses} receitas</span>`:''}${p?`<span class="chip">na despensa: ${esc(p.q)}</span>`:''}${x.e?`<span>Alternativa: ${esc(x.e)}</span>`:''}${x.manual?`<button class="btn s alt" data-a="delx" data-v="${x.id}">Remover</button>`:''}</div></div>`}).join('')}</div>`}).join('')}</div>
+<div class="row" style="margin-top:14px"><button class="btn alt" data-a="limpaok">Desmarcar tudo</button><button class="btn alt" data-a="copylista">Copiar lista</button></div>`}
+function vDespensa(){const L=[...S.despensa].sort((a,b)=>(a.val||'9')<(b.val||'9')?-1:1);
+const sug=REC.filter(okRec).map(r=>({r,s:pantryScore(r)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6);
+return`<h1>Despensa</h1><p class="mute">Registre o que tem em casa. O app sugere receitas que usam primeiro o que vence antes.</p>
+<div class="g2"><form class="card" data-f="desp"><h3>Adicionar alimento</h3><label>Alimento</label><input name="n" required placeholder="Ex.: Batata-doce"><div class="row"><div style="flex:1"><label>Quantidade</label><input name="q" placeholder="1 kg"></div><div style="flex:1"><label>Local</label><select name="loc"><option>Geladeira</option><option>Congelador</option><option>Armário</option><option>Fruteira</option></select></div></div>
+<div class="row"><div style="flex:1"><label>Validade</label><input type="date" name="val"></div><div style="flex:1"><label>Compra</label><input type="date" name="comp" value="${TODAY}"></div></div><button class="btn" style="margin-top:12px">Adicionar</button></form>
+<div class="card"><h3>O que preparar com o que tenho</h3>${sug.length?sug.map(x=>`<p><button class="lk" style="background:none;border:0;padding:0;cursor:pointer;font-weight:600;color:var(--olive);text-align:left" data-a="rec" data-v="${x.r.id}">${esc(x.r.n)}</button> <small class="mute">${x.r.ings.filter(i=>inPantry(ING[i[0]].n)).map(i=>esc(ING[i[0]].n)).join(', ')}</small></p>`).join(''):'<p class="mute">Adicione alimentos para ver sugestões.</p>'}</div></div>
+<div class="card" style="margin-top:14px"><table class="stack"><thead><tr><th>Alimento</th><th>Quantidade</th><th>Validade</th><th>Comprado em</th><th>Local</th><th></th></tr></thead><tbody>
+${L.map(x=>{const dd=x.val?Math.round((pd(x.val)-pd(TODAY))/864e5):null;return`<tr><td><b>${esc(x.n)}</b>${x.ex?' <small class="mute">(exemplo)</small>':''}</td><td>${esc(x.q)}</td><td>${x.val?`<span class="chip ${dd<0?'c3':dd<=3?'c2':'c1'}">${pd(x.val).toLocaleDateString('pt-BR')}${dd<0?' · vencido':dd<=3?' · '+dd+' d':''}</span>`:''}</td><td>${x.comp?pd(x.comp).toLocaleDateString('pt-BR'):''}</td><td>${esc(x.loc)}</td><td><button class="btn s alt" data-a="deld" data-v="${x.id}">Remover</button></td></tr>`}).join('')||'<tr><td colspan="6"><div class="empty">Despensa vazia.</div></td></tr>'}</tbody></table></div>`}
+/* ================= ACOMPANHAMENTO ================= */
+function vAcomp(){const s=sub.acompanhamento;return subsBar('acompanhamento')+({diario:vDiario,relatorios:vRel,assistente:vAssist,perfil:vPerfil})[s]()}
+function vDiario(){const now=new Date();const days=[...new Set(D.entries.map(e=>e.d))].sort().reverse().slice(0,10);
+return`<h1>Diário alimentar e intestinal</h1><p class="mute">Registre o que comeu e como se sentiu. O objetivo é enxergar padrões para conversar com o profissional, não encontrar culpados.</p>
+<form class="card" data-f="diar"><div class="row"><div style="flex:1 1 140px"><label>Data</label><input type="date" name="d" value="${TODAY}"></div><div style="flex:1 1 110px"><label>Hora</label><input type="time" name="h" value="${pad(now.getHours())}:${pad(now.getMinutes())}"></div><div style="flex:2 1 200px"><label>Refeição</label><select name="ref">${SLOTS.map(([k,l])=>`<option>${l}</option>`).join('')}<option>Outro momento</option></select></div></div>
+<label>Alimentos consumidos</label><input name="al" placeholder="Ex.: arroz, feijão, frango, salada" list="dl-al"><datalist id="dl-al">${[...REC.map(r=>r.n),...FOODS.map(f=>f.n)].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+<label>Quantidades aproximadas</label><input name="qt" placeholder="Ex.: 1 prato raso, ½ concha de feijão">
+<label>Sintomas digestivos (0 nenhum, 3 forte)</label><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${SINT.map(([k,l])=>`<div><small>${l}</small><select name="s_${k}"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>`).join('')}</div>
+<div class="row"><div style="flex:1 1 140px"><label>Evacuações hoje</label><input type="number" name="ev" min="0" max="12" placeholder="0"></div><div style="flex:1 1 180px"><label>Tipo de fezes (Bristol 1–7)</label><select name="br"><option value="">—</option>${[1,2,3,4,5,6,7].map(n=>`<option>${n}</option>`).join('')}</select></div><div style="flex:1 1 140px"><label>Sono (1–5)</label><select name="so"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('')}</select></div><div style="flex:1 1 140px"><label>Estresse (1–5)</label><select name="es"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('')}</select></div></div>
+<label class="chk" style="margin-top:12px"><input type="checkbox" name="ac"> Consumi alimento com açúcar adicionado</label>
+<label>Observações (rotina, ciclo, atividade física, medicamentos)</label><textarea name="ob" style="min-height:70px"></textarea><button class="btn" style="margin-top:12px">Salvar registro</button></form>
+<h2 style="margin-top:20px">Registros recentes</h2>${days.map(d=>`<div class="card" style="margin-bottom:10px"><h3>${pd(d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</h3>${D.entries.filter(e=>e.d===d).sort((a,b)=>a.h<b.h?-1:1).map(e=>{const sc=SINT.map(([k,l])=>e.s[k]?`${l} ${e.s[k]}`:'').filter(Boolean);return`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(e.h)}</b> · ${esc(e.ref)} — ${esc(e.al)} ${e.qt?`<small class="mute">(${esc(e.qt)})</small>`:''}<div class="meta">${sc.length?sc.map(x=>`<span class="chip c2">${esc(x)}</span>`).join(''):'<span>sem sintomas</span>'}${e.br?`<span>Bristol ${esc(e.br)}</span>`:''}${e.so?`<span>Sono ${esc(e.so)}</span>`:''}${e.es?`<span>Estresse ${esc(e.es)}</span>`:''}${e.ac?'<span>açúcar adicionado</span>':''}<button class="btn s alt" data-a="delent" data-v="${e.id}">Apagar</button></div>${e.ob?`<small>${esc(e.ob)}</small>`:''}</div>`}).join('')}</div>`).join('')||'<div class="empty">Nenhum registro ainda. O primeiro leva menos de um minuto.</div>'}`}
+function stats(nd){const from=ymd(addD(new Date(),-(nd-1)));const E=D.entries.filter(e=>e.d>=from);const days=[...Array(nd)].map((_,i)=>ymd(addD(new Date(),-(nd-1-i))));
+const score=e=>SINT.reduce((a,[k])=>a+(+e.s[k]||0),0);const perDay=days.map(d=>{const es=E.filter(e=>e.d===d);return{d,n:es.length,sc:es.reduce((a,e)=>a+score(e),0)}});
+const toks=e=>e.al.toLowerCase().split(/[,;+]| e | com /).map(s=>s.trim()).filter(s=>s.length>2);
+const allF=new Set(E.flatMap(toks));const fruta=FOODS.filter(f=>f.cat==='Frutas'||f.cat==='Vegetais e legumes').flatMap(f=>f.n.toLowerCase().split(/ e |[ ,()/]+/).filter(w=>w.length>3));
+const fv=E.filter(e=>fruta.some(w=>e.al.toLowerCase().includes(w))).length;
+const prot=['ovo','frango','peixe','tilápia','sardinha','carne','patinho','tofu','feijão','lentilha','grão'].filter(w=>E.some(e=>e.al.toLowerCase().includes(w)));
+const assoc={};E.forEach(e=>{const bad=E.some(x=>x.d===e.d&&x.h>=e.h&&score(x)>=3)||score(e)>=3;toks(e).forEach(t=>{assoc[t]=assoc[t]||{t,n:0,b:0};assoc[t].n++;if(bad)assoc[t].b++})});
+const as=Object.values(assoc).filter(a=>a.n>=2&&a.b/a.n>=0.6).sort((a,b)=>b.b/b.n-a.b/a.n||b.n-a.n).slice(0,8);
+const agua=days.map(d=>S.agua[d]||0);const fib=(()=>{let t=0;S.plano.forEach(d=>Object.values(d).forEach(id=>{if(RID[id])t+=RID[id].nut[4]}));return Math.round(t/7)})();
+const org=days.filter(d=>SLOTS.some(([k])=>S.feito[d+k])).length;
+return{E,perDay,allF,fv,prot,as,agua,fib,ac:E.filter(e=>e.ac).length,org,br:E.filter(e=>e.br).map(e=>+e.br),so:E.filter(e=>e.so).map(e=>+e.so),es:E.filter(e=>e.es).map(e=>+e.es)}}
+const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1).replace('.',','):'—';
+function vRel(){const nd=S.ui.rel||14;const st=stats(nd);const mx=Math.max(3,...st.perDay.map(x=>x.sc));
+return`<div class="row" style="justify-content:space-between"><h1>Relatórios</h1><div class="subs" style="padding:0"><button data-a="reld" data-v="7" aria-pressed="${nd===7}">7 dias</button><button data-a="reld" data-v="14" aria-pressed="${nd===14}">14 dias</button><button data-a="reld" data-v="30" aria-pressed="${nd===30}">30 dias</button></div></div>
+<p class="mute">Um retrato para organização e para levar ao profissional. Números aqui não são nota nem meta.</p>
+${st.E.length?'':'<div class="note g" style="margin-bottom:14px">Ainda não há registros no período. Os indicadores abaixo começam a aparecer conforme você usa o diário.</div>'}
+<div class="grid">
+<div class="card"><small class="mute">Variedade alimentar</small><p style="font-weight:800;font-size:36px;margin:0">${st.allF.size}</p><small>alimentos diferentes registrados</small></div>
+<div class="card"><small class="mute">Frutas e vegetais</small><p style="font-weight:800;font-size:36px;margin:0">${st.fv}</p><small>registros com fruta ou vegetal</small></div>
+<div class="card"><small class="mute">Fibra estimada no plano</small><p style="font-weight:800;font-size:36px;margin:0">${st.fib} g</p><small>média diária do cardápio</small></div>
+<div class="card"><small class="mute">Açúcar adicionado</small><p style="font-weight:800;font-size:36px;margin:0">${st.ac}</p><small>registros com açúcar adicionado</small></div>
+<div class="card"><small class="mute">Hidratação</small><p style="font-weight:800;font-size:36px;margin:0">${avg(st.agua)}</p><small>copos por dia, em média</small></div>
+<div class="card"><small class="mute">Organização</small><p style="font-weight:800;font-size:36px;margin:0">${st.org}/${nd}</p><small>dias com refeições do plano marcadas</small></div></div>
+<div class="g2" style="margin-top:14px"><div class="card"><h3>Sintomas gastrointestinais por dia</h3><p class="mute" style="font-size:14px">Soma das notas (0–3) de dor, inchaço, gases, urgência e constipação.</p>
+<div class="bars">${st.perDay.map(x=>`<div title="${pd(x.d).toLocaleDateString('pt-BR')}: ${x.sc}"><span class="${x.sc>=6?'h':''}" style="height:${x.sc/mx*100}%"></span>${nd<=14?pd(x.d).getDate():''}</div>`).join('')}</div>
+<p style="font-size:14px;margin-top:10px">Bristol médio: <b>${avg(st.br)}</b> · Sono médio: <b>${avg(st.so)}</b> · Estresse médio: <b>${avg(st.es)}</b></p></div>
+<div class="card"><h3>Alimentos que aparecem junto de desconforto</h3><p class="note g" style="font-size:14px">Coincidência no mesmo dia não prova causa. Estresse, sono, ciclo e quantidade também pesam. Use esta lista só como ponto de conversa com o profissional.</p>
+${st.as.length?`<table><tr><th>Alimento</th><th class="num">Vezes</th><th class="num">Com desconforto</th></tr>${st.as.map(a=>`<tr><td>${esc(a.t)}</td><td class="num">${a.n}</td><td class="num">${a.b}</td></tr>`).join('')}</table>`:'<p class="mute">Nenhum padrão com dados suficientes (são precisos pelo menos 2 registros de um mesmo alimento).</p>'}
+<p style="font-size:14px">Fontes de proteína registradas: ${st.prot.length?st.prot.map(esc).join(', '):'—'}</p></div></div>
+<div class="row" style="margin-top:14px"><button class="btn" data-a="copyrel">Copiar relatório para o profissional</button></div>`}
+function relTxt(){const nd=S.ui.rel||14;const st=stats(nd);const P=S.perfil;return`MEU GUIA ALIMENTAR — relatório dos últimos ${nd} dias (${new Date().toLocaleDateString('pt-BR')})
+Perfil: ${COND.map(([k,l])=>P.cond[k]!=='nao'?l+': '+STAT[P.cond[k]]:'').filter(Boolean).join('; ')}
+Alergias: ${P.alergias||'não informado'}
+Registros no diário: ${st.E.length} · Alimentos diferentes: ${st.allF.size} · Registros com frutas/vegetais: ${st.fv}
+Açúcar adicionado: ${st.ac} registros · Hidratação média: ${avg(st.agua)} copos/dia
+Bristol médio ${avg(st.br)} · Sono ${avg(st.so)} · Estresse ${avg(st.es)}
+Sintomas por dia (soma 0–15): ${st.perDay.map(x=>pd(x.d).toLocaleDateString('pt-BR',{day:'numeric',month:'numeric'})+'='+x.sc).join(', ')}
+Alimentos coincidentes com desconforto (não indica causa): ${st.as.map(a=>a.t+' '+a.b+'/'+a.n).join('; ')||'nenhum padrão'}
+Registros:
+${st.E.sort((a,b)=>(a.d+a.h)<(b.d+b.h)?-1:1).map(e=>`${e.d} ${e.h} ${e.ref}: ${e.al}${e.qt?' ('+e.qt+')':''} | sintomas ${SINT.map(([k,l])=>e.s[k]?l+' '+e.s[k]:'').filter(Boolean).join(', ')||'nenhum'}${e.br?' | Bristol '+e.br:''}${e.ob?' | '+e.ob:''}`).join('\n')}`}
+function vPerfil(){const P=S.perfil;return`<h1>Meu perfil alimentar</h1><p class="mute">Estas informações personalizam cardápio, rótulos e assistente. Ficam salvas só para você.</p>
+<form class="card" data-f="perfil"><label for="pnome">Como quer ser chamado(a)</label><input id="pnome" name="nome" value="${esc(P.nome)}">
+<h3 style="margin-top:16px">Condições e situação</h3><p class="mute" style="font-size:14px">Separe o que foi confirmado por profissional do que ainda é suspeita. O app não presume diagnósticos.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Condição</th><th>Situação</th></tr></thead><tbody>${COND.map(([k,l])=>`<tr><td>${l}</td><td><select name="c_${k}" aria-label="${l}">${Object.entries(STAT).map(([v,t])=>`<option value="${v}" ${P.cond[k]===v?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+<label>Exame para doença celíaca</label><select name="testeCel"><option value="nao" ${P.testeCel==='nao'?'selected':''}>Ainda não fiz</option><option value="sim" ${P.testeCel==='sim'?'selected':''}>Já fiz ou está agendado</option></select>
+<div class="note g" style="margin-top:12px;font-size:14px"><b>Diferenças importantes.</b> Intolerância à lactose: falta da enzima lactase; sintomas digestivos dependentes da dose. Alergia à proteína do leite: reação imune à proteína; exige exclusão do leite e derivados, inclusive "zero lactose". Doença celíaca: autoimune, exige exclusão rigorosa e vitalícia do glúten. Sensibilidade ao glúten não celíaca: sintomas sem marcadores de celíaca; diagnóstico por exclusão. SII: distúrbio da interação intestino-cérebro; diagnóstico médico.</div>
+<div class="g2"><div><label>Alergias alimentares</label><textarea name="alergias" style="min-height:70px">${esc(P.alergias)}</textarea></div><div><label>Alimentos que costumo consumir</label><textarea name="costuma" style="min-height:70px">${esc(P.costuma)}</textarea></div>
+<div><label>Preferências / gosto de</label><textarea name="gosta" style="min-height:70px">${esc(P.gosta)}</textarea></div><div><label>Não gosto de (separe por vírgula; sai das sugestões)</label><textarea name="naoGosta" style="min-height:70px">${esc(P.naoGosta)}</textarea></div></div>
+<div class="row"><div style="flex:1 1 160px"><label>Tempo para cozinhar (min/dia)</label><input type="number" name="tempo" min="0" value="${esc(P.tempo)}"></div><div style="flex:1 1 160px"><label>Refeições fora por semana</label><input type="number" name="fora" min="0" value="${esc(P.fora)}"></div></div>
+<label>Equipamentos na cozinha</label><input name="equip" value="${esc(P.equip)}"><button class="btn" style="margin-top:14px">Salvar perfil</button></form>
+<div class="card" style="margin-top:14px"><h3>Seus dados</h3><p style="font-size:14px">${mode==='conta'?'Salvos na sua conta, em uma área privada que só você acessa (nem o dono da página vê).':'Salvos apenas neste navegador.'} O diário guarda os últimos 180 dias.</p><button class="btn alt" data-a="apagar">Apagar todos os meus dados</button></div>`}
+function vAssist(){return`<h1>Assistente de nutrição</h1><p class="mute">Responde com base na biblioteca do app e no seu perfil, separando o que é comprovado, hipótese e orientação geral. Não diagnostica, não prescreve e não indica suplementos.</p>
+<div class="card"><div class="chat" id="chat">${chat.length?chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join(''):'<div class="empty">Experimente: "Pão de queijo tem lactose?", "O que levo para a faculdade amanhã?", "Como substituir o leite no bolo?"</div>'}</div>
+<form data-f="ask" class="row" style="margin-top:12px"><input name="q" placeholder="Escreva sua pergunta" aria-label="Pergunta" style="flex:1 1 240px" required><button class="btn" id="askb">Enviar</button></form>
+<div class="subs" style="margin-top:8px">${['Posso comer este alimento: ','O que posso preparar hoje com o que tenho em casa?','Quais opções posso levar para a faculdade?','O que comprar para a semana?','Quais frutas costumam ser mais bem toleradas na SII?'].map(q=>`<button data-a="preset" data-v="${esc(q)}">${esc(q.length>40?q.slice(0,38)+'…':q)}</button>`).join('')}</div>
+<p id="aiNote" class="mute" style="font-size:13px"></p></div>`}
+async function perguntar(q){const smp=await use('sample');const note=document.getElementById('aiNote');
+if(!smp){chat.push({role:'user',content:q},{role:'assistant',content:'O assistente só funciona na versão do app dentro do Claude (precisa de internet). Nesta versão offline, use as abas O que comer, Receitas e Comer fora.'});render();return}
+chat.push({role:'user',content:q},{role:'assistant',content:'Pensando…'});render();const P=S.perfil;
+const sys=`Você é o assistente do app "Meu Guia Alimentar". Responda em português do Brasil, de forma breve, acolhedora e prática.
+REGRAS: não diagnostique, não prescreva tratamento, doses, metas calóricas nem suplementos individualizados. Diferencie sempre: [Comprovado] (com fonte da biblioteca), [Hipótese] e [Orientação geral]. Diferencie intolerância à lactose de alergia à proteína do leite; doença celíaca de sensibilidade ao glúten não celíaca. Não trate FODMAPs como proibidos; low FODMAP é temporário e supervisionado. Não demonize frutas. Indique avaliação médica diante de sinais de alarme. Para produtos industrializados, lembre que só o rótulo da embalagem confirma glúten ("contém/não contém glúten", Lei 10.674/2003) e lactose; diga que não tem acesso a rótulos atuais de marcas. Cite fontes pelo nome curto da biblioteca. Não invente referências.
+PERFIL: ${COND.map(([k,l])=>l+': '+STAT[P.cond[k]]).join('; ')}. Exame celíaca: ${P.testeCel==='sim'?'feito/agendado':'ainda não'}. Alergias: ${P.alergias||'—'}. Não gosta: ${P.naoGosta||'—'}. Tempo para cozinhar: ${P.tempo} min.
+DESPENSA: ${S.despensa.map(x=>x.n+' ('+x.q+', validade '+x.val+')').join('; ')||'vazia'}.
+PLANO DE HOJE: ${SLOTS.map(([k,l])=>l+': '+(RID[S.plano[dIdx(new Date())][k]]?.n||'—')).join('; ')}.
+RECEITAS DO APP: ${REC.map(r=>r.n).join('; ')}.
+ALIMENTOS (nome|glúten|lactose|FODMAP|porção|cuidados): ${FOODS.map(f=>[f.n,GL[f.gl],LA[f.la],FM[f.fm],f.por,f.cui].join('|')).join(' ; ')}.
+BIBLIOTECA: ${REFS.filter(r=>r.id!=='pdf').map(r=>r.a.split(',')[0]+' '+r.y+' — '+r.ti+': '+r.r).join(' || ')}`;
+const hist=chat.slice(0,-1).slice(-8).filter(m=>m.content!=='Pensando…');while(hist.length&&hist[0].role!=='user')hist.shift();const msgs=[{role:'user',content:sys+'\n\nEntendido? Responda só "ok".'},{role:'assistant',content:'ok'},...hist];
+try{await smp(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const c=document.getElementById('chat');if(c){c.lastElementChild.textContent=text;c.scrollTop=c.scrollHeight}}});}
+catch(e){chat[chat.length-1].content=e&&e.code==='not_granted'?'Sem permissão para usar o assistente nesta visualização.':e&&e.code==='rate_limited'?'Muitas perguntas seguidas. Tente de novo em instantes.':'Não consegui responder agora. Tente novamente.'}
+render();const c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight}
+
+/* ================= EVENTOS ================= */
+function toast(t){setSave(t);setTimeout(()=>setSave(mode==='conta'?'Salvo na sua conta':'Salvo neste navegador'),2200)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(e){openSheet('<h2>Copie o texto</h2><textarea style="min-height:50vh">'+esc(t)+'</textarea>')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+if(b.tagName==='INPUT'&&b.type==='checkbox'){if(a==='feito'){S.feito[TODAY+v]=b.checked;save()}else if(a==='ok'){S.compras.ok[v]=b.checked;save();render()}return}
+switch(a){case'close':closeSheet();break;case'sub':location.hash=tab+'-'+v;break;case'rec':recSheet(v);break;case'food':foodSheet(+v);break;
+case'ref':openSheet(`<h2>${esc(RF[v].ti)}</h2><p class="mute">${esc(RF[v].a)} · ${esc(RF[v].f)}</p><p>${esc(RF[v].r)}</p><p><b>Limitações:</b> ${esc(RF[v].l)}</p>${RF[v].u?`<a href="${esc(RF[v].u)}" target="_blank" rel="noopener">Abrir publicação</a>`:''}`);break;
+case'celok':S.perfil.testeCel='sim';save();render();break;case'agua':S.agua[TODAY]=(S.agua[TODAY]===+v?+v-1:+v);save();render();break;
+case'ftipo':F.tipo=v;render();break;case'ftag':F.tags=F.tags.includes(v)?F.tags.filter(x=>x!==v):[...F.tags,v];render();break;
+case'fcat':F.cat=v;render();break;case'fcls':F.cls=v;render();break;case'ftema':F.tema=v;render();break;case'fev':F.ev=v;render();break;
+case'fav':S.favs=S.favs.includes(v)?S.favs.filter(x=>x!==v):[...S.favs,v];save();recSheet(v);render();break;
+case'addplan':{const d=+sheetc.querySelector('#addDia').value,k=sheetc.querySelector('#addSlot').value;S.plano[d][k]=v;save();closeSheet();render();toast('Adicionado a '+DIAS[d]);break}
+case'gerar':gerarPlano();render();toast('Nova semana sugerida');break;
+case'mes':calM=v==='0'?null:new Date((calM||new Date()).getFullYear(),(calM||new Date()).getMonth()+(+v),1);if(v==='0')selDay=TODAY;render();break;
+case'day':selDay=v;render();break;case'wkday':wkDay=+v;render();break;case'delev':S.agenda=S.agenda.filter(x=>x.id!==v);save();render();break;
+case'addprep':{const d=new Date();const sun=addD(d,(7-d.getDay())%7||7);S.agenda.push({id:uid(),d:ymd(sun),h:'10:00',t:'Meal prep da semana',ty:'preparo'});save();toast('Preparo marcado no domingo');break}
+case'delx':S.compras.extras=S.compras.extras.filter(x=>x.id!==v);save();render();break;case'limpaok':S.compras.ok={};save();render();break;
+case'copylista':{const L=shopList();copy(SETORES.map(s=>{const it=[...L.filter(x=>x.s===s).map(x=>'☐ '+x.n+(x.u!=='pitada'?' — '+fmtQ(x.q,x.u):'')),...S.compras.extras.filter(x=>(x.s||'Outros')===s).map(x=>'☐ '+x.n)];return it.length?s.toUpperCase()+'\n'+it.join('\n'):''}).filter(Boolean).join('\n\n'));break}
+case'deld':S.despensa=S.despensa.filter(x=>x.id!==v);save();render();break;case'delprod':S.produtos=S.produtos.filter(x=>x.id!==v);save();render();break;
+case'delent':D.entries=D.entries.filter(x=>x.id!==v);save();render();break;case'reld':S.ui.rel=+v;save();render();break;case'copyrel':copy(relTxt());break;
+case'copyfrase':copy(FRASE);break;case'ftag0':F.tags=[v];F.tipo='';F.q='';break;
+case'preset':{const i=document.querySelector('[data-f=ask] input');i.value=v;i.focus();break}
+case'apagar':openSheet(`<h2>Apagar todos os dados?</h2><p>Perfil, plano, despensa, listas e diário serão apagados. Não é possível desfazer.</p><div class="row"><button class="btn t" data-a="apagar2">Apagar tudo</button><button class="btn alt" data-a="close">Cancelar</button></div>`);break;
+case'apagar2':S=defaults();D={entries:[]};gerarPlano();save();closeSheet();render();break}});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(!k)return;
+if(k==='q'){F.q=t.value;const p=t.selectionStart;render();const n=document.querySelector('[data-in=q]');if(n){n.focus();n.setSelectionRange(p,p)}}
+});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.in;if(!k)return;
+if(k==='plan'){if(t.value==='__')return;S.plano[+t.dataset.d][t.dataset.k]=t.value;save();render()}else if(k==='hor'){S.horarios[t.dataset.v]=t.value;save();render()}});
+document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.f;if(!k)return;e.preventDefault();const fd=Object.fromEntries(new FormData(f));
+if(k==='askq'){if(!fd.q.trim())return;location.hash='acompanhamento-assistente';setTimeout(()=>perguntar(fd.q.trim()),50)}
+else if(k==='ask'){if(!fd.q.trim())return;perguntar(fd.q.trim())}
+else if(k==='rotulo'){if(!fd.t.trim())return;const r=rotuloResult(fd.n,fd.m,fd.t);S.produtos.unshift({id:uid(),n:fd.n,m:fd.m,v:r.v,resumo:r.resumo});save();render();const box=document.getElementById('rotRes');box.innerHTML=r.html+'<p class="mute" style="font-size:13px">Salvo em "Produtos que já verifiquei".</p>';box.scrollIntoView({behavior:'smooth',block:'start'})}
+else if(k==='cmp'){const a=parseFloat(fd.a),b=parseFloat(fd.b),lim=fd.liq?7.5:15;const r=document.getElementById('cmpRes');if(isNaN(a)||isNaN(b)){r.textContent='Preencha os dois valores.';return}
+ const tag=(n,v)=>`<p><b>${esc(n||'Produto')}</b>: ${v.toLocaleString('pt-BR')} g ${v>=lim?'<span class="chip c3">alto em açúcar adicionado</span>':''}</p>`;const low=a<=b?fd.na||'Produto A':fd.nb||'Produto B';
+ r.innerHTML=tag(fd.na,a)+tag(fd.nb,b)+(a===b?'<p>Mesmo teor de açúcar adicionado.</p>':`<p class="note g">${esc(low)} tem ${Math.abs(a-b).toLocaleString('pt-BR',{maximumFractionDigits:1})} g a menos de açúcar adicionado a cada 100 ${fd.liq?'ml':'g'} (≈${Math.round(Math.abs(a-b)/4)} colher(es) de chá).</p>`)}
+else if(k==='ev'){S.agenda.push({id:uid(),d:fd.d,h:fd.h,t:fd.t,ty:fd.ty});selDay=fd.d;save();render()}
+else if(k==='extra'){S.compras.extras.push({id:uid(),n:fd.n,s:fd.s});save();render()}
+else if(k==='desp'){S.despensa.push({id:uid(),n:fd.n,q:fd.q,val:fd.val,comp:fd.comp,loc:fd.loc});save();render()}
+else if(k==='diar'){if(!fd.al.trim()){f.querySelector('[name=al]').focus();return}D.entries.push({id:uid(),d:fd.d,h:fd.h,ref:fd.ref,al:fd.al,qt:fd.qt,s:Object.fromEntries(SINT.map(([s])=>[s,+fd['s_'+s]||0])),ev:fd.ev,br:fd.br,so:fd.so,es:fd.es,ac:!!fd.ac,ob:fd.ob});save();render();toast('Registro salvo')}
+else if(k==='perfil'){const P=S.perfil;['nome','alergias','costuma','gosta','naoGosta','tempo','fora','equip','testeCel'].forEach(x=>P[x]=fd[x]);COND.forEach(([c])=>P.cond[c]=fd['c_'+c]);save();render();toast('Perfil salvo')}});
+window.addEventListener('hashchange',route);
+
+/* ================= INICIALIZAÇÃO ================= */
+route();setSave('Salvo neste navegador');
+(async()=>{try{const db=await use('db');const us=await use('user');if(!db||!us)return;const id=await us.id();if(!id)return;
+ const col=db.collection('data/users/'+id);dbRef=col.doc('estado');dbDiar=col.doc('diario');
+ const to=setTimeout(()=>setSave('Conta indisponível: salvando neste navegador'),10000);
+ const[a,b]=await Promise.all([dbRef.get(),dbDiar.get()]);clearTimeout(to);mode='conta';
+ if(a.exists){S=Object.assign(defaults(),a.data());if(!S.plano)gerarPlano()}else{dirty=true}
+ if(b.exists)D=Object.assign({entries:[]},b.data());render();if(dirty)flush();else setSave('Salvo na sua conta')}
+ catch(e){setSave('Salvo neste navegador')}})();
+}
+</script>
+<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
